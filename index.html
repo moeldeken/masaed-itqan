@@ -604,9 +604,36 @@ function reply(text){
   const team = CONFIG.askFormUrl
     ? '<a href="'+CONFIG.askFormUrl+'" target="_blank" rel="noopener">أرسله لفريق مساعد إتقان</a>'
     : 'أرسله في مجموعة الصف ويوصل لفريق مساعد إتقان';
-  bubble("bot","والله ما عندي جواب موثّق لهذا السؤال 🤔 وما أقول شي من عندي.<br>"+team+"، ونجيبه من المسؤول عنه ونضيفه للمكتبة.");
+  const OFFICIAL = '<span class="src-line">المصادر الرسمية: <a href="https://moe.gov.sa/" target="_blank" rel="noopener">وزارة التعليم ↗</a> · <a href="https://etec.gov.sa/" target="_blank" rel="noopener">هيئة تقويم التعليم والتدريب ↗</a> · <a href="https://madrasati.sa/" target="_blank" rel="noopener">منصة مدرستي ↗</a> · <a href="https://ien.edu.sa/" target="_blank" rel="noopener">قنوات عين ↗</a></span>';
+  if(wikiBlocked(q)){
+    bubble("bot","هذا سؤال خارج نطاق مكتبة المدرسة، وما أجاوب عليه هنا. اسأل والدك أو والدتك أو معلمك وهم يساعدونك 🙏<br>"+team);
+    return;
+  }
+  bubble("bot","ما عندي جواب موثّق لهذا في مكتبة المدرسة 🤔 وما أقول شي من عندي. أدوّر لك في ويكيبيديا…");
+  wikiLookup(q).then(w=>{
+    if(w) bubble("bot", '<span class="qline">'+esc(w.title)+'</span>'+esc(w.extract)+'<span class="src-line">من ويكيبيديا — موسوعة حرة، وليست مصدرًا رسميًا · <a href="'+w.url+'" target="_blank" rel="noopener">المقالة ↗</a></span>'+OFFICIAL);
+    else bubble("bot","ولا لقيت جوابًا مناسبًا في ويكيبيديا. جرّب صياغة ثانية، أو "+team+".<br>"+OFFICIAL);
+  });
 }
 
+
+const WIKI_BLOCK = ["جنس","عاري","إباحي","زنا","اغتصاب","مخدر","خمر","كحول","سلاح","قنبلة","انتحار","قتل","إرهاب","داعش","سياس","مذهب","شيعة","سني","يهود","نصراني","طلاق","زواج","حمل","حيض","إجهاض","ميسر","مراهنة","هاك","اختراق","جن","سيجار","تدخين","دخان","شيشة","فيب","سحر","شيطان","فتوى","ربا"];
+function wikiBlocked(q){const t=norm(q||"");return WIKI_BLOCK.some(w=>t.includes(norm(w)));}
+async function wikiLookup(q){
+  try{
+    const u='https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1';
+    const c=new AbortController(); const to=setTimeout(()=>c.abort(),4500);
+    const r=await fetch(u,{signal:c.signal}); clearTimeout(to);
+    if(!r.ok) return null;
+    const j=await r.json();
+    const pages=j&&j.query&&j.query.pages; if(!pages) return null;
+    const pg=Object.values(pages)[0];
+    const ex=((pg.extract)||"").trim();
+    if(ex.length<40) return null;
+    if(wikiBlocked(ex)) return null;
+    return {title:pg.title, extract:ex.slice(0,420)+(ex.length>420?"…":""), url:"https://ar.wikipedia.org/?curid="+pg.pageid};
+  }catch(e){ return null; }
+}
 function openChat(){
   chatEl.hidden=false;
   fab.style.display="none";
