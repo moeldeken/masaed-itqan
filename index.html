@@ -941,7 +941,7 @@ function reply(text){
     return;
   }
   const latin=q.replace(/[^A-Za-z\s-]/g,"").trim();
-  if(/^[A-Za-z][A-Za-z\s-]{1,24}$/.test(latin) && latin.split(/\s+/).length<=2 && !/\d/.test(q)){
+  if(/^[A-Za-z][A-Za-z\s-]{1,24}$/.test(latin) && latin.split(/\s+/).length<=2 && !/\d/.test(q) && !/[\u0600-\u06FF]/.test(q)){
     const w=latin.split(/\s+/)[0];
     bubble("bot","أدوّر لك معنى <b>"+esc(w)+"</b>…");
     dictEn(w).then(d=>{
