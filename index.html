@@ -212,7 +212,7 @@ footer .fine{font-size:12px;color:rgba(255,255,255,.5);margin-top:14px;width:100
 img.mark-emblem{width:42px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 .hero{padding-top:46px}
 .hero-lockup{height:64px;width:auto;display:block;margin:0 0 22px;filter:drop-shadow(0 10px 26px rgba(0,0,0,.35))}
-.hero-watermark{position:absolute;top:6%;left:3%;width:300px;opacity:.09;pointer-events:none;filter:brightness(3);transform:scaleX(-1)}
+.hero-watermark{position:absolute;top:6%;left:3%;width:300px;opacity:.09;pointer-events:none;filter:brightness(3)}
 @media(max-width:900px){.hero-watermark{display:none}.hero-lockup{height:52px}}
 .chat-ava{padding:5px;background:linear-gradient(145deg,var(--gold-soft),var(--gold))}
 .chat-ava img,.chat-ava svg{width:100%;height:100%;object-fit:contain}
@@ -461,7 +461,7 @@ h1,h2,h3,.hero h1,.section-head h2{font-family:Alexandria,Tajawal,system-ui,sans
       <div class="two">
         <div>
           <h4 style="margin:0 0 4px;font-size:15px">أكثر ما يُبحث عنه</h4>
-          <p class="mini" id="topNote">كلمات مفتاحية مجمّعة من كل الأجهزة، بلا نصوص أسئلة ولا بيانات شخصية. عدّاد «بحث مسجّل» يخص هذا الجهاز.</p>
+          <p class="mini" id="topNote">تصنيفات موضوعية فقط (رسوم، تسجيل، اختبارات…) تُجمع من كل الأجهزة: لا نصوص أسئلة، ولا أسماء، ولا أرقام. عدّاد «بحث مسجّل» يخص هذا الجهاز.</p>
           <div class="bars" id="bars" style="margin-top:14px"></div>
         </div>
         <div>
@@ -1055,20 +1055,61 @@ function logSearch(term){
 }
 
 /* أكثر ما يُبحث عنه: من السيرفر إن توفّر، وإلا من هذا الجهاز */
-const KWSTOP=["على","عن","في","من","الى","إلى","هل","ما","ماذا","كيف","متى","أين","اين","هو","هي","لماذا","the","and","for","with","what","how"];
-function keywordize(rows){
+const TOPICS=[
+  ["الرسوم",["رسوم","سداد","دفع","قسط","أقساط","خصم","فاتورة","مبلغ","ريال","رسوم التسجيل"]],
+  ["التسجيل والقبول",["تسجيل","قبول","التحاق","انتقال","ملف","أوراق","مستند","طلب"]],
+  ["المواصلات",["مواصلات","باص","حافلة","نقل","سائق","مشاوير"]],
+  ["الزي المدرسي",["زي","ملابس","مريول","يونيفورم"]],
+  ["الاختبارات والنتائج",["اختبار","اختبارات","امتحان","درجة","درجات","نتيجة","نتائج","مركزي","مركزية"]],
+  ["الواجبات",["واجب","واجبات","تكليف","مشروع","مشاريع"]],
+  ["الغياب والحضور",["غياب","تأخر","تأخير","حضور","انصراف","استئذان"]],
+  ["الدخول والمنصة",["منصة","دخول","باسورد","مرور","حساب","تيمز","كلاسروم","نظام"]],
+  ["الجدول والدوام",["جدول","حصص","حصة","توقيت","دوام","إجازة","اجازة"]],
+  ["المعلمون والإشراف",["معلم","معلمة","هيئة","إشراف","مشرف","وكيل","مدير"]],
+  ["المكتبة والمصادر",["مكتبة","كتب","كتاب","قراءة","حقيبة","مرجع"]],
+  ["التواصل والاستفسار",["تواصل","استفسار","شكوى","مقترح","هاتف","بريد","موعد"]],
+  ["الأنشطة والمسابقات",["نشاط","أنشطة","رحلة","مسابقة","أولمبياد","رياضة","مهرجان"]],
+  ["الصحة والسلامة",["صحة","ممرض","إسعاف","سلامة","حافلة مدرسية"]],
+  ["المرافق والخدمات",["مقصف","كافيتيريا","ساحة","فصول","مبنى","مرافق","تكييف"]]
+];
+function normTok(w){
+  w=String(w||"").replace(/[\u064B-\u0652\u0640]/g,"");
+  w=w.replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ك|ل)/,"");
+  return w;
+}
+function tokHit(tok,kw){
+  if(!tok||!kw) return false;
+  if(tok===kw) return true;
+  if(kw.length>=4 && tok.indexOf(kw)===0) return true;
+  if(tok.length>=4 && kw.indexOf(tok)===0) return true;
+  return false;
+}
+function topicOf(txt){
+  const toks=String(txt||"").split(/[^\u0621-\u064A0-9A-Za-z]+/).map(normTok).filter(function(t){return t.length>1;});
+  if(!toks.length) return null;
+  for(let i=0;i<TOPICS.length;i++){
+    const ws=TOPICS[i][1];
+    for(let j=0;j<ws.length;j++){
+      const kw=normTok(ws[j]);
+      for(let k=0;k<toks.length;k++){ if(tokHit(toks[k],kw)) return TOPICS[i][0]; }
+    }
+  }
+  return null;
+}
+function renderTop(rows){
+  const box=$("#bars");
   const freq={};
   (rows||[]).forEach(function(r){
-    const txt=String(r[0]||""), w=Number(r[1])||1;
-    txt.split(/[\s،,.؟!?\/\\()\[\]{}"'«»:;\-]+/).forEach(function(t){
-      t=t.replace(/[\u064B-\u0652]/g,"").trim();
-      if(t.length<4) return;
-      if(KWSTOP.indexOf(t)>=0) return;
-      if(/^[\d٠-٩]+$/.test(t)) return;
-      freq[t]=(freq[t]||0)+w;
-    });
+    const k=topicOf(r[0]); if(!k) return;
+    freq[k]=(freq[k]||0)+(Number(r[1])||1);
   });
-  return Object.keys(freq).map(function(k){return [k,freq[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,7);
+  const words=Object.keys(freq).map(function(k){return [k,freq[k]];})
+    .sort(function(a,b){return b[1]-a[1];}).slice(0,7);
+  if(!words.length){
+    box.innerHTML='<p class="mini">لا توجد عمليات بحث بعد. جرّب البحث أعلاه وستظهر هنا مباشرة.</p>';
+    return;
+  }
+  box.innerHTML=words.map(function(w){ return '<span class="kw">'+w[0]+' <b>'+ar(w[1])+'</b></span>'; }).join("");
 }
 function renderTop(rows){
   const box=$("#bars");
