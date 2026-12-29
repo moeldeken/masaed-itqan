@@ -260,6 +260,13 @@ section[id],div[id]{scroll-margin-top:82px}
 @keyframes kenburns{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.14) translate3d(-1.5%,-1.5%,0)}}
 @media(prefers-reduced-motion:reduce){.hero-media img{animation:none}}
 .hero>.wrap{position:relative;z-index:2}
+
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:13px;color:var(--ink-soft,#5b5470)}
+.who b{font-weight:700}
+.who-btn{border:1px solid rgba(46,26,71,.18);background:#fff;color:#2e1a47;border-radius:999px;padding:6px 14px;font-size:12.5px;font-family:inherit;cursor:pointer;transition:.15s}
+.who-btn:hover{border-color:var(--gold);}
+.who-btn[aria-pressed="true"]{background:linear-gradient(145deg,var(--gold-soft,#f0d99a),var(--gold,#d9b45c));border-color:transparent;color:#22123a;font-weight:700}
+.kpi b.count{font-variant-numeric:tabular-nums}
 </style>
 
 <style>
@@ -378,6 +385,20 @@ section[id],div[id]{scroll-margin-top:82px}
       <p>ما يُسأل فعلًا، وما ينقصنا أن نجيب عنه.</p>
     </div>
     <div class="panel">
+      <div id="liveStats" style="display:none">
+      <div class="who" id="whoBox">
+        <b>أنت:</b>
+        <button type="button" class="who-btn" data-r="s" aria-pressed="false">طالب</button>
+        <button type="button" class="who-btn" data-r="p" aria-pressed="false">ولي أمر</button>
+        <span class="mini" style="margin:0">اختيارك يزيد العدّاد فقط، بلا اسم ولا بيانات.</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b id="kV" class="count">٠</b><span>زيارة للمنصة</span></div>
+        <div class="kpi"><b id="kA" class="count">٠</b><span>سؤال سُئل</span></div>
+        <div class="kpi"><b id="kStu" class="count">٠</b><span>طالب</span></div>
+        <div class="kpi"><b id="kPar" class="count">٠</b><span>ولي أمر</span></div>
+      </div>
+      </div>
       <div class="kpis">
         <div class="kpi"><b id="kQ">0</b><span>سؤال في المكتبة</span></div>
         <div class="kpi"><b id="kOff">0</b><span>بمصدر رسمي</span></div>
@@ -695,6 +716,7 @@ function logSearch(term){
   $("#kS").textContent=ar(Object.values(log).reduce((a,b)=>a+b,0));
   renderBars();
   if(CONFIG.logEndpoint){try{fetch(CONFIG.logEndpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:t,at:new Date().toISOString(),v:2})});}catch(e){}}
+  if(ST_URL){try{fetch(ST_URL+"?a=ask",{mode:"no-cors"});}catch(e){}}
 }
 
 let timer;
@@ -1166,6 +1188,52 @@ document.getElementById("chatClose").addEventListener("click",()=>{chatEl.hidden
 chatForm.addEventListener("submit",e=>{e.preventDefault();const v=chatInput.value;chatInput.value="";reply(v);});
 
 render(); renderBars();
+
+/* ===== عدّادات حقيقية عبر وسيط Apps Script ===== */
+const ST_URL = CONFIG.aiEndpoint;
+function stGet(qs){ return fetch(ST_URL+"?"+qs,{cache:"no-store"}).then(function(r){return r.json();}); }
+function countUp(el,to){
+  if(!el) return;
+  to=Math.max(0,Number(to)||0);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=ar(to); return; }
+  const from=0, dur=900, t0=performance.now();
+  (function step(t){
+    const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+    el.textContent=ar(Math.round(from+(to-from)*e));
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+function paintStats(d){
+  if(!d || typeof d.visits!=="number") return;
+  var box=document.getElementById("liveStats"); if(box) box.style.display="";
+  countUp(document.getElementById("kV"), d.visits);
+  countUp(document.getElementById("kA"), d.asks);
+  countUp(document.getElementById("kStu"), d.students);
+  countUp(document.getElementById("kPar"), d.parents);
+}
+(function statsBoot(){
+  if(!ST_URL) return;
+  try{
+    if(!sessionStorage.getItem("v6")){ sessionStorage.setItem("v6","1"); fetch(ST_URL+"?a=visit",{mode:"no-cors"}).catch(function(){}); }
+  }catch(e){}
+  stGet("a=stats").then(paintStats).catch(function(){});
+})();
+(function whoBoot(){
+  const box=document.getElementById("whoBox"); if(!box) return;
+  let cur=""; try{ cur=localStorage.getItem("who6")||""; }catch(e){}
+  box.querySelectorAll(".who-btn").forEach(function(b){
+    if(b.dataset.r===cur) b.setAttribute("aria-pressed","true");
+    b.addEventListener("click",function(){
+      const r=b.dataset.r;
+      box.querySelectorAll(".who-btn").forEach(function(x){x.setAttribute("aria-pressed", x===b?"true":"false");});
+      try{
+        if(localStorage.getItem("who6")===r) return;
+        localStorage.setItem("who6",r);
+      }catch(e){}
+      if(ST_URL){ fetch(ST_URL+"?a=who&r="+r,{mode:"no-cors"}).catch(function(){}); stGet("a=stats").then(paintStats).catch(function(){}); }
+    });
+  });
+})();
 </script>
 </body>
 </html>
