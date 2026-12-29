@@ -662,7 +662,8 @@ function render(){
   if(!list.length){
     box.innerHTML='<div class="empty"><h3>لم نجد سؤالك</h3><p>أرسله لنا، وسيبحث عنه فريق الصف الرابع أ مع المسؤول ويُضيف الإجابة هنا.</p>'+
       (CONFIG.askFormUrl?'<a class="btn gold" href="'+CONFIG.askFormUrl+'" target="_blank" rel="noopener">اسأل مساعد إتقان</a>'
-                        :'<div class="hint">ما فيه نموذج إرسال في هذه الصفحة، وما نطلب أي بيانات شخصية.<br>اكتب سؤالك وأرسله لمعلم المادة أو من خلال «صوتك مسموع» في الموقع الرسمي، وسيُضاف هنا بعد الإجابة.</div>')+'</div>';
+                        :'<button type="button" class="btn gold" onclick="askDalloul()">اسأل دَلّول الآن</button>'
+                         +'<div class="hint">دَلّول يجيب فورًا من مكتبة المدرسة. ما نطلب أي بيانات شخصية.<br>وإن كان سؤالك رسميًا (رسوم، نقل، غياب) أرسله عبر «صوتك مسموع» في الموقع الرسمي.</div>')+'</div>';
   } else {
     CATS.forEach((c,ci)=>{
       const items=list.filter(x=>x.c===c);
@@ -1169,6 +1170,11 @@ function deepLink(){
 }
 window.addEventListener("load", deepLink);
 window.addEventListener("hashchange", deepLink);
+function askDalloul(){
+  const q=(state.q||"").trim();
+  openChat();
+  setTimeout(()=>{ if(q){ chatInput.value=q; chatForm.requestSubmit(); } else { chatInput.focus(); } },300);
+}
 function openChat(){
   chatEl.hidden=false;
   fab.style.display="none";
