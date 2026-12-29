@@ -917,6 +917,20 @@ function reply(text){
     return;
   }
 
+  const numAr=v=>String(v).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+  if(/كم/.test(t) && /(سؤال|سوال|اسئله|أسئلة)/.test(t)){
+    const tot=QA.length, oN=QA.filter(x=>x.s==="o").length, tN=QA.filter(x=>x.s==="t").length, pN=QA.filter(x=>x.s==="p").length;
+    const own={}; QA.filter(x=>x.s==="p").forEach(x=>{const k=x.by||"غير محدد"; own[k]=(own[k]||0)+1;});
+    const list=Object.keys(own).sort((a,b)=>own[b]-own[a]).map(k=>k+" ("+numAr(own[k])+")").join("، ");
+    const wantsPending=/بانتظار|معلق|اعتماد/.test(t);
+    const body= wantsPending
+      ? "الأسئلة اللي بانتظار اعتماد المسؤول الآن: "+numAr(pN)+" من أصل "+numAr(tot)+" سؤالًا في المكتبة. وتوزيعها على المسؤولين: "+list+". والقائمة الكاملة تظهر في لوحة الاستخدام أعلى الصفحة."
+      : "المكتبة فيها "+numAr(tot)+" سؤالًا: "+numAr(oN)+" جواب من الموقع الرسمي، و"+numAr(tN)+" إجابة من فريق مساعد إتقان، و"+numAr(pN)+" بانتظار اعتماد المسؤول.";
+    bubble("bot", '<span class="qline">'+esc(q)+'</span>'+esc(body)+'<span class="src-line">أرقام محسوبة من مكتبة الصفحة نفسها الآن</span>');
+    chipsBubble(["ما معنى «بانتظار اعتماد المسؤول»؟","ما مصادر الأجوبة في المكتبة؟"]);
+    return;
+  }
+
   const INTENT=[
     [/رسوم|تكلفه|تكلفة|مصاريف|سداد|اقساط|تقسيط|منح|خصم/, "ما الرسوم وطرق السداد؟"],
     [/اتواصل|تواصل|رقم|هاتف|جوال|واتساب|اكلم|أكلم/, "ما الرقم الموحد للتواصل؟"],
