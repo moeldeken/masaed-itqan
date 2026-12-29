@@ -424,8 +424,12 @@ $("#srcToggle").addEventListener("click",e=>{
 
 function matches(it){
   if(state.src!=="all" && it.s!==state.src) return false;
-  const q=norm(state.q); if(!q) return true;
-  return q.split(/\s+/).every(t=>norm(it.q+" "+it.a+" "+it.c+" "+(it.by||"")).includes(t));
+  if(!norm(state.q)) return true;
+  const ts=(typeof toks2==="function")? toks2(state.q) : norm(state.q).split(/\s+/);
+  if(!ts.length) return true;
+  const hay=norm(it.q+" "+it.a+" "+it.c+" "+(it.by||""));
+  const hayStem=hay.split(/\s+/).map(w=>{try{return stem2(w);}catch(e){return w;}}).join(" ");
+  return ts.every(t=>hay.includes(t)||hayStem.includes(t));
 }
 
 function srcBadge(it){
@@ -441,7 +445,7 @@ function card(it){
   const el=document.createElement("article");
   el.className="card"+(it.s==="p"?" pend":"");
   const meta = it.s==="o"
-    ? '<span class="verified">اعتمدها: '+(it.by||"الموقع الرسمي")+'</span><span>· '+it.d+'</span>'
+    ? '<span class="verified">المصدر: '+(it.by||"الموقع الرسمي")+'</span><span>· '+it.d+'</span>'
     : (it.s==="t"
       ? '<span class="team">بقلم: '+it.by+'</span><span>· '+it.d+'</span>'
       : '<span class="pending">المسؤول عنها: '+it.by+'</span><span>· '+it.d+'</span>');
@@ -465,7 +469,7 @@ function render(){
   if(!list.length){
     box.innerHTML='<div class="empty"><h3>لم نجد سؤالك</h3><p>أرسله لنا، وسيبحث عنه فريق الصف الرابع أ مع المسؤول ويُضيف الإجابة هنا.</p>'+
       (CONFIG.askFormUrl?'<a class="btn gold" href="'+CONFIG.askFormUrl+'" target="_blank" rel="noopener">اسأل مساعد إتقان</a>'
-                        :'<button class="btn gold" disabled style="opacity:.55;cursor:default">نموذج السؤال قيد التجهيز</button>')+'</div>';
+                        :'<div class="hint">ما فيه نموذج إرسال في هذه الصفحة، وما نطلب أي بيانات شخصية.<br>اكتب سؤالك وأرسله لمعلم المادة أو من خلال «صوتك مسموع» في الموقع الرسمي، وسيُضاف هنا بعد الإجابة.</div>')+'</div>';
   } else {
     CATS.forEach((c,ci)=>{
       const items=list.filter(x=>x.c===c);
@@ -589,9 +593,9 @@ const DICT2 = {
   "دلوقتي":"الآن","الحين":"الآن","هسع":"الآن",
   "باسورد":"كلمة المرور","الباسورد":"كلمة المرور","باسوورد":"كلمة المرور","كلمه السر":"كلمة المرور","كلمة السر":"كلمة المرور",
   "امتحان":"اختبار","امتحانات":"اختبارات","تست":"اختبار","كويز":"اختبار",
-  "المدرسه":"المدرسة",
+  "المدرسه":"المدرسة","ادخل":"دخل","أدخل":"دخل","يدخل":"دخل","دخول":"دخل","الدخول":"دخل","الرسوم":"رسوم","السداد":"سداد",
   "منصه":"المنصة","المنصه":"المنصة","النظام":"المنصة",
-  "نتيجه":"نتيجة","علامات":"درجات",
+  "نتيجه":"نتيجة","علامات":"درجة","درجه":"درجة","درجات":"درجة","نتائج":"نتيجة","النتيجه":"نتيجة",
   "فلوس":"رسوم","مصاريف":"رسوم","تكلفه":"رسوم","تكلفة":"رسوم",
   "باص":"نقل","حافله":"نقل","حافلة":"نقل","مواصلات":"نقل",
   "غايب":"غياب","اتأخر":"تأخر",
@@ -624,6 +628,7 @@ function dialect(s){
 function stem2(w){
   if(w.length<4) return w;
   w=w.replace(/^(وال|بال|كال|فال|لل|ال)/,"");
+  if(w.length>=4 && /^[وف]/.test(w)) w=w.slice(1);
   w=w.replace(/(ها|هم|هما|كم|كن|نا|ات|ين|ون|ه)$/,"");
   return w.length>=3?w:w;
 }
@@ -669,7 +674,7 @@ function chipsBubble(list){
   return d;
 }
 const ARW2={"زائد":"+","ناقص":"-","ضرب":"*","في":"*","مضروب":"*","تقسيم":"/","قسمه":"/","يساوي":"="};
-function fmt2(n){ const r=Math.round(n*10000)/10000; return String(r); }
+function fmt2(n){ const r=Math.round(n*10000)/10000; return Number(r).toLocaleString("ar-EG"); }
 function arith(q){
   let t=norm2(String(q||"").replace(/[×xX]/g,"*").replace(/[÷]/g,"/"));
   t=t.replace(/(كم|احسب|احسبلي|ناتج|يساوي|كام|حل|قديش)/g," ");
@@ -684,7 +689,7 @@ function arith(q){
     const steps=[];
     let s=t;
     let m=s.match(/(\d+(?:\.\d+)?)\s*([*\/])\s*(\d+(?:\.\d+)?)/);
-    while(m){ const v=m[2]==="*"?+m[1]*+m[3]:+m[1]/+m[3]; steps.push(m[1]+" "+m[2]+" "+m[3]+" = "+fmt2(v)); s=s.replace(m[0],String(v)); m=s.match(/(\d+(?:\.\d+)?)\s*([*\/])\s*(\d+(?:\.\d+)?)/); }
+    while(m){ const v=m[2]==="*"?+m[1]*+m[3]:+m[1]/+m[3]; steps.push(fmt2(+m[1])+" "+m[2]+" "+fmt2(+m[3])+" = "+fmt2(v)); s=s.replace(m[0],String(v)); m=s.match(/(\d+(?:\.\d+)?)\s*([*\/])\s*(\d+(?:\.\d+)?)/); }
     return {expr:q.replace(/[؟?]/g,"").trim(), steps, value:fmt2(val)};
   }catch(e){ return null; }
 }
@@ -773,7 +778,7 @@ function reply(text){
 
   const ar=arith(q);
   if(ar){
-    const steps=ar.steps.length?ar.steps.map(s=>"• "+s).join("<br>"):"• العملية مباشرة";
+    const steps=ar.steps.length?ar.steps.map(s=>"• "+s.replace(/\*/g,"×").replace(/\//g,"÷")).join("<br>"):"";
     bubble("bot","<span class=\"qline\">الحساب</span>"+esc(ar.expr)+" = <b>"+esc(ar.value)+"</b><br>"+steps+'<span class="src-line">حسب ترتيب العمليات (الأقواس ثم الضرب/القسمة ثم الجمع/الطرح)</span>');
     return;
   }
@@ -788,13 +793,32 @@ function reply(text){
     return;
   }
 
+  const INTENT=[
+    [/رسوم|تكلفه|تكلفة|مصاريف|سداد|اقساط|تقسيط|منح|خصم/, "ما الرسوم وطرق السداد؟"],
+    [/اتواصل|تواصل|رقم|هاتف|جوال|واتساب|اكلم|أكلم/, "ما الرقم الموحد للتواصل؟"],
+    [/نتيج|درج|علامه|علامة|معدل/, "كيف أرى نتيجة الاختبار؟"],
+    [/نقل|باص|حافل|مواصلات/, "هل يوجد نقل مدرسي، وما مساره ورسومه؟"],
+    [/غياب|غايب|تأخر/, "كيف أبلّغ عن غياب ابني؟"],
+    [/تسجيل|قبول|اسجل|أسجل/, "كيف أسجّل طالبًا جديدًا؟"],
+    [/شهاد|افاده|إفادة/, "كيف أطلب شهادة أو إفادة من المدرسة؟"],
+    [/تقويم|اجازه|إجازة/, "ما التقويم الدراسي والإجازات؟"],
+    [/جدول|حصص/, "أين أجد جدول الحصص؟"],
+    [/تطبيق|اب ستور|جوجل بلاي/, "هل للمنصة تطبيق على الجوال؟"],
+    [/كلمه المرور|كلمة المرور|باسورد|نسيت/, "نسيت كلمة مرور المنصة، ماذا أفعل؟"]
+  ];
+  for(const [re,qtext] of INTENT){
+    if(re.test(t)){
+      const it=QA.find(x=>x.q===qtext);
+      if(it){ bubble("bot", answerFor(it)); CTX2={q:q,it:it,ts:Date.now()}; return; }
+    }
+  }
   let ts=toks2(q);
   if(CTX2.q && (ts.length<=2 || /^(و|طب|طيب|وبعد|بعدين|ليه|ليش|وايش|وماذا)/.test(t))){
     ts=Array.from(new Set([...ts,...toks2(CTX2.q)]));
   }
   const r=rank2(q,ts);
   const covOf=it=>{const nq=norm2(it.q);return ts.length? ts.filter(t=>nq.includes(t)).length/ts.length : 0;};
-  if(r.length && r[0].sc>=4.2 && covOf(r[0].it)>=0.5){
+  if(r.length && r[0].sc>=3.4 && covOf(r[0].it)>=0.45){
     bubble("bot", answerFor(r[0].it));
     CTX2={q:q,it:r[0].it,ts:Date.now()};
     if(r.length>1 && r[1].sc>=3.2) chipsBubble(r.slice(1,3).map(x=>x.it.q));
@@ -807,6 +831,18 @@ function reply(text){
   }
   if(wikiBlocked(q)){
     bubble("bot","هذا سؤال خارج نطاق مكتبة المدرسة، وما أجاوب عليه هنا. اسأل والدك أو والدتك أو معلمك وهم يساعدونك 🙏");
+    return;
+  }
+  const schoolIntent=/رسوم|تسجيل|قبول|نقل|غياب|درج|نتيج|جدول|زي|مقصف|شهاد|افاد|اتواصل|معلم|اداره|ادارة|مدير|وكيل|منصه|واجب|اختبار/.test(t);
+  if(schoolIntent){
+    const pend=r.filter(x=>x.it.s==="p")[0];
+    if(pend && pend.sc>=2.0){
+      bubble("bot", answerFor(pend.it)+'<span class="src-line">أقرب سؤال موثّق في المكتبة لسؤالك</span>');
+      CTX2={q:q,it:pend.it,ts:Date.now()};
+      return;
+    }
+    bubble("bot","هذا سؤال عن المدرسة، وما عندي له جواب موثّق في المكتبة. الطريق الصحيح: اسأل الجهة المسؤولة في مدرستك، وتقدر تسجّل طلبًا رسميًا من <a href=\"https://tickets.itqanattarbiah.com/\" target=\"_blank\" rel=\"noopener\">صوتك مسموع ↗</a> أو تتصل عبر <a href=\"https://itqanattarbiah.com/num.html\" target=\"_blank\" rel=\"noopener\">دليل الهواتف ↗</a>.");
+    chipsBubble(["حل مشكلتي","كم الرسوم وطرق السداد؟","كيف أتواصل مع المدرسة؟"]);
     return;
   }
   const ty=typingBubble();
