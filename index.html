@@ -302,14 +302,14 @@ footer .fine{font-size:12px;color:rgba(255,255,255,.5);margin-top:14px;width:100
 
 </main>
 
-<button class="fab" id="fab" aria-label="افتح المحادثة مع فِطِن">
-  <span class="fab-ico">ف</span><span class="fab-txt">اسأل فِطِن</span>
+<button class="fab" id="fab" aria-label="افتح المحادثة مع دَلّول">
+  <span class="fab-ico">د</span><span class="fab-txt">اسأل دَلّول</span>
 </button>
 
 <div class="chat" id="chat" hidden>
   <div class="chat-head">
-    <div class="chat-ava">ف</div>
-    <div class="chat-id"><b>فِطِن</b><span>مساعد إتقان الصغير · يجيب من مكتبة المدرسة</span></div>
+    <div class="chat-ava">د</div>
+    <div class="chat-id"><b>دَلّول</b><span>دليلك في إتقان · يجيب من مكتبة المدرسة</span></div>
     <button class="chat-x" id="chatClose" aria-label="إغلاق">×</button>
   </div>
   <div class="chat-body" id="chatBody"></div>
@@ -318,7 +318,7 @@ footer .fine{font-size:12px;color:rgba(255,255,255,.5);margin-top:14px;width:100
     <input id="chatInput" type="text" placeholder="اكتب سؤالك هنا…" autocomplete="off" aria-label="اكتب سؤالك">
     <button type="submit" aria-label="إرسال">إرسال</button>
   </form>
-  <div class="chat-foot">إجابات فِطِن من مكتبة المدرسة فقط، ولا يخترع جوابًا.</div>
+  <div class="chat-foot">إجابات دَلّول من مكتبة المدرسة فقط، وما يزوّد كلامًا من عنده.</div>
 </div>
 
 
@@ -465,7 +465,7 @@ const MAKERS = ["تركي الغامدي","حسن الحربي","سلمان ال
   el.innerHTML=seq+seq;
 })();
 
-/* ================= فِطِن — المحادثة ================= */
+/* ================= دَلّول — المحادثة ================= */
 const STOP=new Set("من في على عن إلى مع هذا هذه ذلك التي الذي هو هي أنا هل ما ماذا كيف متى أين لماذا وش و لا أو ثم قد كان لو عند عندي لي لك له بها به اي أي".split(/\s+/));
 const chatEl=document.getElementById("chat"), chatBody=document.getElementById("chatBody"),
       chatInput=document.getElementById("chatInput"), chatForm=document.getElementById("chatForm"),
@@ -516,11 +516,11 @@ function reply(text){
   const t=norm(q);
 
   if(/^(اهلا|هلا|السلام|مرحبا|هاي|سلام|صباح|مساء)/.test(t)){
-    bubble("bot","أهلًا بك 👋 أنا <b>فِطِن</b>، مساعد إتقان الصغير. اسألني عن المنصة أو الاختبارات أو الواجبات أو التسجيل أو التواصل، وأنا أبحث لك في مكتبة المدرسة.");
+    bubble("bot","هلا وسهلا 👋 أنا <b>دَلّول</b>، دليلك في إتقان. اسألني عن المنصة أو الاختبارات أو الواجبات أو التسجيل أو التواصل، وأدوّر لك في مكتبة المدرسة.");
     return;
   }
   if(/شكرا|مشكور|يعطيك/.test(t)){
-    bubble("bot","العفو 🌟 إن احتجت شيئًا آخر فأنا هنا.");
+    bubble("bot","العفو 🌟 هذا واجبنا، وإذا عندك سؤال ثاني أنا حاضر.");
     return;
   }
 
@@ -529,22 +529,22 @@ function reply(text){
     bubble("bot", answerFor(r[0].it));
     if(r.length>1 && r[1].sc>=2.5){
       const more=r.slice(1,3).map(x=>'<button type="button" data-ask="'+esc(x.it.q)+'">'+esc(x.it.q)+'</button>').join(" ");
-      const box=bubble("bot","وربما يفيدك أيضًا:<br>"+more);
+      const box=bubble("bot","ويمكن يفيدك بعد:<br>"+more);
       box.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>reply(b.dataset.ask));
     }
     return;
   }
   if(r.length && r[0].sc>=0.9){
     const it=r[0].it;
-    const box=bubble("bot","لم أفهم سؤالك تمامًا. هل تقصد:<br><button type=\"button\" data-ask=\""+esc(it.q)+"\">"+esc(it.q)+"</button>");
+    const box=bubble("bot","ما فهمت عليك زين 🤔 تقصد هذا؟<br><button type=\"button\" data-ask=\""+esc(it.q)+"\">"+esc(it.q)+"</button>");
     box.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>reply(b.dataset.ask));
     return;
   }
 
   const team = CONFIG.askFormUrl
     ? '<a href="'+CONFIG.askFormUrl+'" target="_blank" rel="noopener">أرسله لفريق مساعد إتقان</a>'
-    : 'أرسله في مجموعة الصف، وسيصل إلى فريق مساعد إتقان';
-  bubble("bot","ما عندي إجابة موثقة لهذا السؤال بعد 🤔<br>لا أخترع جوابًا. "+team+"، ونجيبه من المسؤول عنه ونضيفه للمكتبة.");
+    : 'أرسله في مجموعة الصف ويوصل لفريق مساعد إتقان';
+  bubble("bot","والله ما عندي جواب موثّق لهذا السؤال 🤔 وما أقول شي من عندي.<br>"+team+"، ونجيبه من المسؤول عنه ونضيفه للمكتبة.");
 }
 
 function openChat(){
@@ -552,7 +552,7 @@ function openChat(){
   fab.style.display="none";
   if(!chatBody.dataset.init){
     chatBody.dataset.init="1";
-    bubble("bot","أهلًا 👋 أنا <b>فِطِن</b>، مساعد إتقان الصغير.<br>اسألني عن المنصة، الاختبارات، الواجبات، التسجيل، أو التواصل، وأجيبك من مكتبة المدرسة مع مصدر كل إجابة.");
+    bubble("bot","هلا والله 👋 أنا <b>دَلّول</b>، دليلك في إتقان.<br>اسألني عن المنصة، الاختبارات، الواجبات، التسجيل، أو التواصل، وأجيبك من مكتبة المدرسة وأقول لك مصدر كل جواب.");
     ["كيف أدخل المنصة؟","نسيت كلمة المرور","مواعيد التسجيل","الرسوم وطرق السداد","كيف أقدّم شكوى؟"].forEach(s=>{
       const b=document.createElement("button"); b.type="button"; b.textContent=s;
       b.onclick=()=>{chatInput.value=s;chatForm.requestSubmit();};
