@@ -992,6 +992,9 @@ function reply(text){
       if(it){ bubble("bot", answerFor(it)); CTX2={q:q,it:it,ts:Date.now()}; return; }
     }
   }
+
+  const studyIntent=/اذاكر|أذاكر|ذاكر|مذاكره|مذاكرة|مراجعه|مراجعة|اشرح|اشرحي|شرح|فهمني|وضح|مثال|امثله|أمثلة|تدرب|اتدرب|اختبرني|كلمات|قواعد|جرامر|grammar|present|past|future|verb|tense|spelling|حل لي|كيف احل|كيف أحل|نصائح للدراسه|نصائح للدراسة/.test(t);
+  if(studyIntent && !/رسوم|تسجيل|قبول|نقل|غياب|نتيج|جدول|زي مدرسي|مقصف|شهاد|افاد/.test(t)){ aiBubble(q); CTX2={q:q,it:null,ts:Date.now()}; return; }
   let ts=toks2(q);
   if(CTX2.q && (ts.length<=2 || /^(و|طب|طيب|وبعد|بعدين|ليه|ليش|وايش|وماذا)/.test(t))){
     ts=Array.from(new Set([...ts,...toks2(CTX2.q)]));
@@ -1014,8 +1017,6 @@ function reply(text){
     bubble("bot","<b>هذا السؤال غير مقبول هنا.</b><br>مساعد إتقان مخصص للأسئلة الدراسية وأسئلة المدرسة، والتعامل فيه يكون باحترام. لن أجاوب على هذا النوع من الأسئلة.<br>تقدر تسأل والدك أو والدتك أو معلمك، وأنا حاضر لأي سؤال دراسي.");
     return;
   }
-  const studyIntent=/اذاكر|أذاكر|ذاكر|مذاكره|مذاكرة|مراجعه|مراجعة|اشرح|اشرحي|شرح|فهمني|وضح|مثال|امثله|أمثلة|تدرب|اتدرب|اختبرني|كلمات|قواعد|جرامر|grammar|present|past|future|verb|tense|spelling|حل لي|كيف احل|كيف أحل|نصائح للدراسه|نصائح للدراسة/.test(t);
-  if(studyIntent && !/رسوم|تسجيل|قبول|نقل|غياب|نتيج|جدول|زي مدرسي|مقصف|شهاد|افاد/.test(t)){ aiBubble(q); CTX2={q:q,it:null,ts:Date.now()}; return; }
   const schoolIntent=/رسوم|تسجيل|قبول|نقل|غياب|درج|نتيج|جدول|زي|مقصف|شهاد|افاد|اتواصل|معلم|اداره|ادارة|مدير|وكيل|منصه|واجب|اختبار/.test(t);
   if(schoolIntent){
     const pend=r.filter(x=>x.it.s==="p")[0];
