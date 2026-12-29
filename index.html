@@ -211,6 +211,16 @@ img.mark-emblem{width:42px;height:42px;object-fit:contain;flex:0 0 auto;filter:d
 .src-team{color:#8fd3a8;border-color:rgba(143,211,168,.4);background:rgba(143,211,168,.08)}
 .team{color:#8fd3a8}
 </style>
+<style>
+.typing{display:inline-flex;gap:4px;padding:10px 14px}
+.typing .dot{width:7px;height:7px;border-radius:50%;background:#b9a6d0;animation:bl 1s infinite}
+.typing .dot:nth-child(2){animation-delay:.15s}
+.typing .dot:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.sug-inline{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sug-inline button{border:1px solid rgba(46,26,71,.16);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;color:#3a2359;cursor:pointer}
+.sug-inline button:hover{background:#f2ecf9}
+</style>
 </head>
 <body>
 
@@ -568,72 +578,242 @@ function answerFor(it){
          '<span class="src-line">'+src+' · '+it.d+'</span>';
 }
 
-function reply(text){
-  const q=(text||"").trim();
-  if(!q) return;
-  bubble("user", esc(q));
-  logSearch(q);
-  const t=norm(q);
-
-  if(/^(اهلا|هلا|السلام|مرحبا|هاي|سلام|صباح|مساء)/.test(t)){
-    bubble("bot","هلا وسهلا 👋 أنا <b>دَلّول</b>، دليلك في إتقان. اسألني عن المنصة أو الاختبارات أو الواجبات أو التسجيل أو التواصل، وأدوّر لك في مكتبة المدرسة.");
-    return;
-  }
-  if(/شكرا|مشكور|يعطيك/.test(t)){
-    bubble("bot","العفو 🌟 هذا واجبنا، وإذا عندك سؤال ثاني أنا حاضر.");
-    return;
-  }
-
-  const r=rank(q);
-  if(r.length && r[0].sc>=2.5){
-    bubble("bot", answerFor(r[0].it));
-    if(r.length>1 && r[1].sc>=2.5){
-      const more=r.slice(1,3).map(x=>'<button type="button" data-ask="'+esc(x.it.q)+'">'+esc(x.it.q)+'</button>').join(" ");
-      const box=bubble("bot","ويمكن يفيدك بعد:<br>"+more);
-      box.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>reply(b.dataset.ask));
-    }
-    return;
-  }
-  if(r.length && r[0].sc>=0.9){
-    const it=r[0].it;
-    const box=bubble("bot","ما فهمت عليك زين 🤔 تقصد هذا؟<br><button type=\"button\" data-ask=\""+esc(it.q)+"\">"+esc(it.q)+"</button>");
-    box.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>reply(b.dataset.ask));
-    return;
-  }
-
-  const team = CONFIG.askFormUrl
-    ? '<a href="'+CONFIG.askFormUrl+'" target="_blank" rel="noopener">أرسله لفريق مساعد إتقان</a>'
-    : 'أرسله في مجموعة الصف ويوصل لفريق مساعد إتقان';
-  const OFFICIAL = '<span class="src-line">المصادر الرسمية: <a href="https://moe.gov.sa/" target="_blank" rel="noopener">وزارة التعليم ↗</a> · <a href="https://etec.gov.sa/" target="_blank" rel="noopener">هيئة تقويم التعليم والتدريب ↗</a> · <a href="https://madrasati.sa/" target="_blank" rel="noopener">منصة مدرستي ↗</a> · <a href="https://ien.edu.sa/" target="_blank" rel="noopener">قنوات عين ↗</a></span>';
-  if(wikiBlocked(q)){
-    bubble("bot","هذا سؤال خارج نطاق مكتبة المدرسة، وما أجاوب عليه هنا. اسأل والدك أو والدتك أو معلمك وهم يساعدونك 🙏<br>"+team);
-    return;
-  }
-  bubble("bot","ما عندي جواب موثّق لهذا في مكتبة المدرسة 🤔 وما أقول شي من عندي. أدوّر لك في ويكيبيديا…");
-  wikiLookup(q).then(w=>{
-    if(w) bubble("bot", '<span class="qline">'+esc(w.title)+'</span>'+esc(w.extract)+'<span class="src-line">من ويكيبيديا — موسوعة حرة، وليست مصدرًا رسميًا · <a href="'+w.url+'" target="_blank" rel="noopener">المقالة ↗</a></span>'+OFFICIAL);
-    else bubble("bot","ولا لقيت جوابًا مناسبًا في ويكيبيديا. جرّب صياغة ثانية، أو "+team+".<br>"+OFFICIAL);
+/* ===== دَلّول — محرك الفهم والإجابة (داخل الصفحة، بدون أي مفتاح أو خدمة مدفوعة) ===== */
+const DICT2 = {
+  "ازاي":"كيف","إزاي":"كيف","كيفه":"كيف","شلون":"كيف","وشلون":"كيف",
+  "عايز":"أريد","عاوز":"أريد","ابغى":"أريد","أبغى":"أريد","ابي":"أريد","أبي":"أريد","بدي":"أريد","أحتاج":"أريد",
+  "فين":"أين","وين":"أين",
+  "ليه":"لماذا","ليش":"لماذا","علشان":"لأن","عشان":"لأن",
+  "امتى":"متى","إمتى":"متى","ايش":"ماذا","وش":"ماذا","إيش":"ماذا","شنو":"ماذا",
+  "مش":"لا","مو":"لا","مافي":"لا","مافيش":"لا","مفيش":"لا","ماكو":"لا",
+  "دلوقتي":"الآن","الحين":"الآن","هسع":"الآن",
+  "باسورد":"كلمة المرور","الباسورد":"كلمة المرور","باسوورد":"كلمة المرور","كلمه السر":"كلمة المرور","كلمة السر":"كلمة المرور",
+  "امتحان":"اختبار","امتحانات":"اختبارات","تست":"اختبار","كويز":"اختبار",
+  "المدرسه":"المدرسة",
+  "منصه":"المنصة","المنصه":"المنصة","النظام":"المنصة",
+  "نتيجه":"نتيجة","علامات":"درجات",
+  "فلوس":"رسوم","مصاريف":"رسوم","تكلفه":"رسوم","تكلفة":"رسوم",
+  "باص":"نقل","حافله":"نقل","حافلة":"نقل","مواصلات":"نقل",
+  "غايب":"غياب","اتأخر":"تأخر",
+  "اتواصل":"تواصل","اكلم":"تواصل","أكلم":"تواصل",
+  "اسجل":"تسجيل","أسجل":"تسجيل",
+  "هومورك":"واجب",
+  "معلمه":"المعلم","استاذ":"المعلم","أستاذ":"المعلم"
+};
+const STOP2 = new Set(["من","في","على","عن","الى","إلى","و","او","أو","هل","هو","هي","هم","انا","أنا","انت","أنت","يا","ما","لا","كل","مع","بعد","قبل","عند","ايه","إيه","شي","شيء","كده","كذا","هذا","هذه","ذلك","التي","الذي","كان","يكون","تم","قد","ثم","لكن","حتى","بس","فقط","مره","مرة","ابغى","أريد","كيف","ماذا","اين","لماذا","متى","هل"]);
+function norm2(s){
+  let t=String(s||"").toLowerCase();
+  t=t.replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g,"");
+  t=t.replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه");
+  t=t.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660));
+  t=t.replace(/[^\p{L}\p{N}\s+*\/()^%.-]/gu," ");
+  return t.replace(/\s+/g," ").trim();
+}
+function dialect(s){
+  let t=norm2(s);
+  Object.keys(DICT2).forEach(k=>{ const kk=norm2(k); if(kk && t.includes(kk)) t=t.split(kk).join(norm2(DICT2[k])); });
+  return t;
+}
+function stem2(w){
+  if(w.length<4) return w;
+  w=w.replace(/^(وال|بال|كال|فال|لل|ال)/,"");
+  w=w.replace(/(ها|هم|هما|كم|كن|نا|ات|ين|ون|ه)$/,"");
+  return w.length>=3?w:w;
+}
+function toks2(s){
+  return dialect(s).split(/\s+/).map(stem2).filter(w=>w && w.length>1 && !STOP2.has(w));
+}
+let CTX2 = {q:"", it:null, ts:0};
+function score2(it,q,ts){
+  const nq=norm2(it.q), na=norm2(it.a), nc=norm2(it.c+" "+(it.by||""));
+  const iq=norm2(it.q).split(/\s+/).map(stem2);
+  let sc=0, hit=0;
+  ts.forEach(t=>{
+    let h=false;
+    if(iq.includes(t)){sc+=3.2;h=true;}
+    else if(nq.includes(t)){sc+=1.6;h=true;}
+    if(nc.includes(t)){sc+=0.8;h=true;}
+    else if(na.includes(t)){sc+=0.5;h=true;}
+    if(h) hit++;
+  });
+  if(ts.length>1 && nq.includes(norm2(q))) sc+=2.5;
+  const cov=ts.length? hit/ts.length : 0;
+  sc = sc * (0.55 + 0.75*cov);
+  if(it.s!=="p") sc+=0.6;
+  return sc;
+}
+function rank2(q,ts){
+  if(!ts.length) return [];
+  return QA.map(it=>({it,sc:score2(it,q,ts)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+}
+function typingBubble(){
+  const d=document.createElement("div");
+  d.className="msg bot typing";
+  d.innerHTML='<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+  chatBody.appendChild(d); chatBody.scrollTop=chatBody.scrollHeight;
+  return d;
+}
+function chipsBubble(list){
+  const d=document.createElement("div");
+  d.className="msg bot";
+  d.innerHTML='<div class="sug-inline">'+list.map(x=>'<button type="button" data-ask="'+esc(x)+'">'+esc(x)+'</button>').join(" ")+'</div>';
+  chatBody.appendChild(d); chatBody.scrollTop=chatBody.scrollHeight;
+  d.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>reply(b.dataset.ask));
+  return d;
+}
+const ARW2={"زائد":"+","ناقص":"-","ضرب":"*","في":"*","مضروب":"*","تقسيم":"/","قسمه":"/","يساوي":"="};
+function fmt2(n){ const r=Math.round(n*10000)/10000; return String(r); }
+function arith(q){
+  let t=norm2(String(q||"").replace(/[×xX]/g,"*").replace(/[÷]/g,"/"));
+  t=t.replace(/(كم|احسب|احسبلي|ناتج|يساوي|كام|حل|قديش)/g," ");
+  Object.keys(ARW2).forEach(k=>{ t=t.split(norm2(k)).join(" "+ARW2[k]+" "); });
+  t=t.replace(/[^\d+\-*/().^%\s]/g," ").replace(/\s+/g," ").trim();
+  if(!/\d/.test(t) || !/[+\-*/^%]/.test(t)) return null;
+  if(!/^[\d+\-*/().^%\s]+$/.test(t)) return null;
+  try{
+    const expr=t.replace(/\^/g,"**");
+    const val=Function('"use strict";return ('+expr+')')();
+    if(typeof val!=="number"||!isFinite(val)) return null;
+    const steps=[];
+    let s=t;
+    let m=s.match(/(\d+(?:\.\d+)?)\s*([*\/])\s*(\d+(?:\.\d+)?)/);
+    while(m){ const v=m[2]==="*"?+m[1]*+m[3]:+m[1]/+m[3]; steps.push(m[1]+" "+m[2]+" "+m[3]+" = "+fmt2(v)); s=s.replace(m[0],String(v)); m=s.match(/(\d+(?:\.\d+)?)\s*([*\/])\s*(\d+(?:\.\d+)?)/); }
+    return {expr:q.replace(/[؟?]/g,"").trim(), steps, value:fmt2(val)};
+  }catch(e){ return null; }
+}
+async function dictEn(word){
+  try{
+    const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+    if(!r.ok) return null;
+    const j=await r.json();
+    const m=j&&j[0]&&j[0].meanings&&j[0].meanings[0];
+    if(!m) return null;
+    const def=m.definitions&&m.definitions[0];
+    return {word:j[0].word, pos:m.partOfSpeech, def:def?def.definition:"", ex:def&&def.example?def.example:""};
+  }catch(e){ return null; }
+}
+const FLOWS2 = {
+  login:{title:"مشكلة الدخول إلى المنصة", steps:[{q:"هل تفتح صفحة المنصة أصلًا؟", opts:[["نعم تفتح","ok"],["لا ما تفتح","nofetch"]]}]},
+  pass:{title:"نسيت كلمة المرور", steps:[{q:"جرّب خيار «نسيت كلمة المرور» في صفحة الدخول. هل وصلك شيء؟", opts:[["وصلت رسالة/كود","code"],["ما وصل شي","nocode"]]}]},
+  hw:{title:"مشكلة في الواجب", steps:[{q:"إيش المشكلة بالتحديد؟", opts:[["ما أعرف أرفع الحل","upload"],["ما يفتح الواجب","open"],["ما عرفت أحل","stuck"]]}]},
+  exam:{title:"مشكلة في الاختبار", steps:[{q:"إيش صار في الاختبار؟", opts:[["ما يفتح","open"],["انقطع النت أثناءه","cut"],["أبغى أعرف نتيجتي","res"]]}]},
+  contact:{title:"أحتاج أتواصل مع المدرسة", steps:[{q:"موضوعك إيش؟", opts:[["درجات أو ملاحظة على ابني","grade"],["غياب","abs"],["رسوم أو تسجيل","fees"],["مشكلة تقنية في المنصة","tech"]]}]}
+};
+const FLOW_ANS2 = {
+  ok:"سجّل دخولك من صفحة المنصة: lms.itqanattarbiah.com — دخول الطالب أو دخول ولي الأمر. لو رفض البيانات جرّب «نسيت كلمة المرور»، ولو استمر الرفض قدّم «الدعم الفني للمنصة» من صوتك مسموع مع صورة الخطأ.",
+  nofetch:"غالبًا الشبكة أو المتصفح. جرّب متصفحًا آخر أو شبكة أخرى، وتأكد من العنوان: lms.itqanattarbiah.com. لو ما فتح، قدّم طلب «الدعم الفني للمنصة» من صوتك مسموع.",
+  code:"اتبع خطوات إعادة تعيين كلمة المرور في الرسالة، واختر كلمة قوية ولا تشاركها مع أحد. لو الرابط ما اشتغل أعد المحاولة بعد دقائق أو راجع الدعم الفني للمنصة.",
+  nocode:"لو ما وصلت الرسالة تأكد من البريد/الجوال المسجل عند المدرسة، ولو ما زال ما وصل: «الدعم الفني للمنصة» من صوتك مسموع هو المسار الرسمي لتحديث بيانات الحساب.",
+  upload:"افتح صفحة الواجب في المنصة، ولو فيه خيار إرفاق ملف أو صورة استخدمه وأرسل الحل. لو الخيار غير موجود أو رُفض الملف، أبلغ معلم المادة بالخطأ كما يظهر لك؛ طريقة الرفع الرسمية يحددها المعلم.",
+  open:"أبلغ معلم المادة فورًا برسالة الخطأ كما تظهر، ولا تعِد إنشاء الواجب من عندك. لو المشكلة تقنية عامة قدّم «الدعم الفني للمنصة».",
+  stuck:"اكتب لمعلمك ما وقف أمامك بالتحديد، ولا تحل الواجب بدلًا عن ابنك. المعلم هو من يحدد إن كان يحتاج شرحًا أو وقتًا إضافيًا.",
+  cut:"أبلغ معلم المادة فورًا بما حدث، ولا تبدأ الاختبار من جديد قبل أن يوجّهك. قرار احتساب المحاولة يعود للمعلم وإدارة المدرسة.",
+  res:"النتائج تظهر حسب ما يعتمده المعلم. اسأل معلم المادة، وتقدر تشوف تقارير ولي الأمر في المنصة.",
+  grade:"ابدأ بمعلم المادة فهو صاحب المعلومة المباشرة، وإن لم تُحل المسألة فإدارة المدرسة، وتقدر تسجّل «ملاحظة أكاديمية» في صوتك مسموع.",
+  abs:"التبليغ عن الغياب قناته ووقته تحددها شؤون الطلاب في مدرستك. تواصل معهم عبر أرقام «دليل الهواتف» الرسمية، أو سجّل «ملاحظة إدارية» في صوتك مسموع.",
+  fees:"الرسوم والتقسيط تعتمدها الإدارة المالية وما تُخمَّن. اسأل عبر أرقام «القبول والتسجيل» في دليل الهواتف أو سجّل «ملاحظة إدارية» في صوتك مسموع.",
+  tech:"المسار الرسمي لمشاكل المنصة هو «الدعم الفني للمنصة» في بوابة صوتك مسموع، وهو منفصل عن الشكاوى والمقترحات."
+};
+let FLOW2=null;
+function startFlow(id){
+  FLOW2={id, i:0};
+  const f=FLOWS2[id], st=f.steps[0];
+  const box=bubble("bot","<b>"+esc(f.title)+"</b><br>"+esc(st.q)+'<div class="sug-inline">'+st.opts.map(([label,key])=>'<button type="button" data-flow="'+key+'">'+esc(label)+'</button>').join(" ")+'</div>');
+  box.querySelectorAll("[data-flow]").forEach(b=>b.onclick=()=>{
+    bubble("user", esc(b.textContent));
+    const ans=FLOW_ANS2[b.dataset.flow]||"ما عندي جواب موثّق لهذا، اسأل معلمك أو إدارة المدرسة.";
+    FLOW=null;
+    bubble("bot", esc(ans)+'<span class="src-line">خطوات من مكتبة مساعد إتقان · للحالات الرسمية: <a href="https://tickets.itqanattarbiah.com/support" target="_blank" rel="noopener">الدعم الفني للمنصة ↗</a> · <a href="https://itqanattarbiah.com/num.html" target="_blank" rel="noopener">دليل الهواتف ↗</a></span>');
   });
 }
-
-
+const OFFICIAL_LINE='<span class="src-line">المصادر الرسمية: <a href="https://moe.gov.sa/" target="_blank" rel="noopener">وزارة التعليم ↗</a> · <a href="https://etec.gov.sa/" target="_blank" rel="noopener">هيئة تقويم التعليم والتدريب ↗</a> · <a href="https://madrasati.sa/" target="_blank" rel="noopener">منصة مدرستي ↗</a> · <a href="https://ien.edu.sa/" target="_blank" rel="noopener">قنوات عين ↗</a></span>';
 const WIKI_BLOCK = ["جنس","عاري","إباحي","زنا","اغتصاب","مخدر","خمر","كحول","سلاح","قنبلة","انتحار","قتل","إرهاب","داعش","سياس","مذهب","شيعة","سني","يهود","نصراني","طلاق","زواج","حمل","حيض","إجهاض","ميسر","مراهنة","هاك","اختراق","جن","سيجار","تدخين","دخان","شيشة","فيب","سحر","شيطان","فتوى","ربا"];
-function wikiBlocked(q){const t=norm(q||"");return WIKI_BLOCK.some(w=>t.includes(norm(w)));}
+function wikiBlocked(q){const t=norm2(q||"");return WIKI_BLOCK.some(w=>t.includes(norm2(w)));}
 async function wikiLookup(q){
   try{
     const u='https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&redirects=1&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1';
-    const c=new AbortController(); const to=setTimeout(()=>c.abort(),4500);
+    const c=new AbortController(); const to=setTimeout(()=>c.abort(),5000);
     const r=await fetch(u,{signal:c.signal}); clearTimeout(to);
     if(!r.ok) return null;
     const j=await r.json();
     const pages=j&&j.query&&j.query.pages; if(!pages) return null;
     const pg=Object.values(pages)[0];
     const ex=((pg.extract)||"").trim();
-    if(ex.length<40) return null;
-    if(wikiBlocked(ex)) return null;
-    return {title:pg.title, extract:ex.slice(0,420)+(ex.length>420?"…":""), url:"https://ar.wikipedia.org/?curid="+pg.pageid};
+    if(ex.length<40 || wikiBlocked(ex)) return null;
+    return {title:pg.title, extract:ex.slice(0,430)+(ex.length>430?"…":""), url:"https://ar.wikipedia.org/?curid="+pg.pageid};
   }catch(e){ return null; }
 }
+function reply(text){
+  const q=(text||"").trim();
+  if(!q) return;
+  bubble("user", esc(q));
+  logSearch(q);
+  const t=dialect(q);
+
+  if(/^(اهلا|هلا|السلام|مرحبا|هاي|سلام|صباح|مساء|هلو)/.test(t)){
+    bubble("bot","هلا وسهلا 👋 أنا <b>دَلّول</b>. اسألني عن المنصة أو الواجبات أو الاختبارات أو التسجيل أو التواصل، أو قل «حل مشكلتي» وأمشي معك خطوة بخطوة.");
+    chipsBubble(["حل مشكلتي","كيف أدخل المنصة؟","نسيت كلمة المرور","أبغى أتواصل مع المدرسة"]);
+    return;
+  }
+  if(/شكرا|مشكور|يعطيك|تسلم/.test(t)){ bubble("bot","العفو 🌟 وإذا عندك سؤال ثاني أنا حاضر."); return; }
+  const flowMap={"مشكلة الدخول":"login","نسيت كلمة المرور":"pass","مشكلة في الواجب":"hw","مشكلة في الاختبار":"exam","أحتاج أتواصل":"contact"};
+  for(const k in flowMap){ if(t.includes(norm2(k))){ startFlow(flowMap[k]); return; } }
+  if(/حل مشكلتي|عندي مشكله|مشكله في|ما يشتغل|ما يفتح/.test(t)){
+    bubble("bot","تمام، نمشي خطوة بخطوة. اختر أقرب شيء لمشكلتك:");
+    chipsBubble(["مشكلة الدخول إلى المنصة","نسيت كلمة المرور","مشكلة في الواجب","مشكلة في الاختبار","أحتاج أتواصل مع المدرسة"]);
+    return;
+  }
+
+  const ar=arith(q);
+  if(ar){
+    const steps=ar.steps.length?ar.steps.map(s=>"• "+s).join("<br>"):"• العملية مباشرة";
+    bubble("bot","<span class=\"qline\">الحساب</span>"+esc(ar.expr)+" = <b>"+esc(ar.value)+"</b><br>"+steps+'<span class="src-line">حسب ترتيب العمليات (الأقواس ثم الضرب/القسمة ثم الجمع/الطرح)</span>');
+    return;
+  }
+  const latin=q.replace(/[^A-Za-z\s-]/g,"").trim();
+  if(/^[A-Za-z][A-Za-z\s-]{1,24}$/.test(latin) && latin.split(/\s+/).length<=2 && !/\d/.test(q)){
+    const w=latin.split(/\s+/)[0];
+    bubble("bot","أدوّر لك معنى <b>"+esc(w)+"</b>…");
+    dictEn(w).then(d=>{
+      if(d) bubble("bot",'<span class="qline">'+esc(d.word)+'</span>'+esc(d.pos?("("+d.pos+") "):"")+esc(d.def||"")+(d.ex?("<br><i>"+esc(d.ex)+"</i>"):"")+'<span class="src-line">من قاموس إنجليزي مجاني (Free Dictionary API) · ليست ترجمة مدرسية معتمدة</span>');
+      else bubble("bot","ما لقيت معنى واضحًا للكلمة. جرّب كتابتها كاملة، أو اسأل معلم اللغة الإنجليزية.");
+    });
+    return;
+  }
+
+  let ts=toks2(q);
+  if(CTX2.q && (ts.length<=2 || /^(و|طب|طيب|وبعد|بعدين|ليه|ليش|وايش|وماذا)/.test(t))){
+    ts=Array.from(new Set([...ts,...toks2(CTX2.q)]));
+  }
+  const r=rank2(q,ts);
+  const covOf=it=>{const nq=norm2(it.q);return ts.length? ts.filter(t=>nq.includes(t)).length/ts.length : 0;};
+  if(r.length && r[0].sc>=4.2 && covOf(r[0].it)>=0.5){
+    bubble("bot", answerFor(r[0].it));
+    CTX2={q:q,it:r[0].it,ts:Date.now()};
+    if(r.length>1 && r[1].sc>=3.2) chipsBubble(r.slice(1,3).map(x=>x.it.q));
+    return;
+  }
+  if(r.length && r[0].sc>=2.4 && covOf(r[0].it)>=0.34){
+    bubble("bot","ما تأكدت من سؤالك 🤔 تقصد هذا؟");
+    chipsBubble([r[0].it.q]);
+    return;
+  }
+  if(wikiBlocked(q)){
+    bubble("bot","هذا سؤال خارج نطاق مكتبة المدرسة، وما أجاوب عليه هنا. اسأل والدك أو والدتك أو معلمك وهم يساعدونك 🙏");
+    return;
+  }
+  const ty=typingBubble();
+  wikiLookup(q).then(w=>{
+    ty.remove();
+    if(w){
+      bubble("bot", '<span class="qline">'+esc(w.title)+'</span>'+esc(w.extract)+'<span class="src-line">من ويكيبيديا — موسوعة حرة، وليست مصدرًا رسميًا · <a href="'+w.url+'" target="_blank" rel="noopener">المقالة ↗</a></span>'+OFFICIAL_LINE);
+    } else {
+      bubble("bot","ما عندي جواب موثّق لهذا، وما أقول شي من عندي. جرّب صياغة ثانية أو اسأل معلمك.<br>"+OFFICIAL_LINE);
+      chipsBubble(["حل مشكلتي","كيف أتواصل مع المدرسة؟"]);
+    }
+  });
+}
+
 function openChat(){
   chatEl.hidden=false;
   fab.style.display="none";
