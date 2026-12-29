@@ -508,7 +508,7 @@ const CONFIG = {
   team: "طلاب الصف الرابع أ",
   askFormUrl: "",
   logEndpoint: "",
-  aiEndpoint: "",
+  aiEndpoint: "https://script.google.com/macros/s/AKfycbwY0gBdtmrOyALOR9IVrL7pQpRq1ddW1NlK4ATFscPUSXRq_1g5v0e8u7JU3KAVRmcS/exec",
   aiModel: "openai-fast",
   lastUpdated: "٢٩ ديسمبر ٢٠٢٦"
 };
@@ -1055,7 +1055,17 @@ const AI_SYS = "أنت دَلّول، مساعد مدرسة إتقان التر�
  + "أجب في حدود ستة أسطر.";
 
 async function aiAnswer(q){
-  const url = CONFIG.aiEndpoint || "https://text.pollinations.ai/openai";
+  if(CONFIG.aiEndpoint){
+    const ctrl0 = new AbortController();
+    const t0 = setTimeout(()=>ctrl0.abort(), 25000);
+    try{
+      const u = CONFIG.aiEndpoint + "?q=" + encodeURIComponent(q) + "&sys=" + encodeURIComponent(AI_SYS);
+      const r0 = await fetch(u, {method:"GET", signal:ctrl0.signal});
+      clearTimeout(t0);
+      if(r0.ok){ const j0 = await r0.json(); if(j0 && j0.text) return String(j0.text).trim(); }
+    }catch(e){ clearTimeout(t0); }
+  }
+  const url = "https://text.pollinations.ai/openai";
   const payload = {model: CONFIG.aiModel || "openai-fast",
     messages:[{role:"system",content:AI_SYS},{role:"user",content:q}],
     max_tokens:340, temperature:0.6};
