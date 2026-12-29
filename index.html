@@ -611,7 +611,14 @@ function norm2(s){
 }
 function dialect(s){
   let t=norm2(s);
-  Object.keys(DICT2).forEach(k=>{ const kk=norm2(k); if(kk && t.includes(kk)) t=t.split(kk).join(norm2(DICT2[k])); });
+  Object.keys(DICT2).forEach(k=>{
+    const kk=norm2(k); if(!kk) return;
+    const rep=norm2(DICT2[k]);
+    if(kk.length<=4){
+      const re=new RegExp("(^|\\s)"+kk.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=\\s|$)","g");
+      t=t.replace(re,(m,p1)=>p1+rep);
+    } else if(t.includes(kk)) t=t.split(kk).join(rep);
+  });
   return t;
 }
 function stem2(w){
