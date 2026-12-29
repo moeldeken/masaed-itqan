@@ -918,7 +918,7 @@ function reply(text){
   }
 
   const numAr=v=>String(v).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
-  if(/كم/.test(t) && /(سؤال|سوال|اسئله|أسئلة)/.test(t)){
+  if(/كم/.test(t) && /(سؤال|أسئل|اسئل|سوال|سوال)/.test(q)){
     const tot=QA.length, oN=QA.filter(x=>x.s==="o").length, tN=QA.filter(x=>x.s==="t").length, pN=QA.filter(x=>x.s==="p").length;
     const own={}; QA.filter(x=>x.s==="p").forEach(x=>{const k=x.by||"غير محدد"; own[k]=(own[k]||0)+1;});
     const list=Object.keys(own).sort((a,b)=>own[b]-own[a]).map(k=>k+" ("+numAr(own[k])+")").join("، ");
