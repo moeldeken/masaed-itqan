@@ -1111,21 +1111,12 @@ function renderTop(rows){
   }
   box.innerHTML=words.map(function(w){ return '<span class="kw">'+w[0]+' <b>'+ar(w[1])+'</b></span>'; }).join("");
 }
-function renderTop(rows){
-  const box=$("#bars");
-  const words=keywordize(rows);
-  if(!words.length){
-    box.innerHTML='<p class="mini">لا توجد عمليات بحث بعد. جرّب البحث أعلاه وستظهر هنا مباشرة.</p>';
-    return;
-  }
-  box.innerHTML=words.map(function(w){ return '<span class="kw">'+w[0]+' <b>'+ar(w[1])+'</b></span>'; }).join("");
-}
 function loadTop(){
   if(!ST_URL){ return; }
   fetch(ST_URL+"?a=top",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
     if(d && Array.isArray(d.top) && d.top.length){
       renderTop(d.top);
-      const el=document.getElementById("topNote"); if(el) el.textContent="أرقام حقيقية من كل الأجهزة.";
+      const el=document.getElementById("topNote"); if(el) el.textContent="تصنيفات موضوعية من كل الأجهزة، بلا أسماء أو أرقام.";
     }
   }).catch(function(){});
 }
