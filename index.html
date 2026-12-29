@@ -639,13 +639,17 @@ function card(it){
     '<div class="top"><span class="tag">'+it.c+'</span>'+srcBadge(it)+'</div>'+
     '<button type="button" class="qa-q" aria-expanded="false"><span class="qtext">'+it.q+'</span><span class="chev" aria-hidden="true">▾</span></button>'+
     '<div class="qa-a" hidden><p class="a">'+it.a+'</p>'+srcLinks(it)+
-    '<div class="meta">'+meta+'<button class="iconbtn" data-copy="1">نسخ</button></div></div>';
+    '<div class="meta">'+meta+'<button class="iconbtn" data-copy="1">نسخ</button><button class="iconbtn" data-wa="1">مشاركة واتساب</button></div></div>';
   const qbtn = el.querySelector(".qa-q"), qpanel = el.querySelector(".qa-a");
   qbtn.onclick = () => {
     const open = qbtn.getAttribute("aria-expanded") === "true";
     qbtn.setAttribute("aria-expanded", open ? "false" : "true");
     qpanel.hidden = open;
     el.classList.toggle("open", !open);
+  };
+  el.querySelector("[data-wa]").onclick=()=>{
+    const txt=it.q+"\n\n"+it.a+"\n\n— مساعد إتقان · مدرسة إتقان التربية\nhttps://moeldeken.github.io/masaed-itqan/";
+    window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
   };
   el.querySelector("[data-copy]").onclick=async e=>{
     const b=e.currentTarget;
@@ -1172,6 +1176,7 @@ window.addEventListener("load", deepLink);
 window.addEventListener("hashchange", deepLink);
 function askDalloul(){
   const q=(state.q||"").trim();
+  if(q && ST_URL){ try{ fetch(ST_URL+"?a=new&q="+encodeURIComponent(q)+"&c="+encodeURIComponent((state.cat||"")),{mode:"no-cors"}); }catch(e){} }
   openChat();
   setTimeout(()=>{ if(q){ chatInput.value=q; chatForm.requestSubmit(); } else { chatInput.focus(); } },300);
 }
