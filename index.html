@@ -427,7 +427,7 @@ html[dir=ltr] .search input{text-align:left}
 <div class="demo" id="demoBar">
   <div class="wrap">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
-    <span>ثلاث شارات فقط: «من الموقع الرسمي» جواب منقول من موقع إتقان التربية بتاريخ ٢٩ ديسمبر ٢٠٢٦ ومعاه رابط المصدر، و«إجابات فريق مساعد إتقان» جواب كتبه فريق المشروع ('+ar(tN)+' جوابًا) من مصادر معلنة أو إرشاد عام أو توجيه للمسؤول، و«بانتظار اعتماد المسؤول» سؤال يحتاج قرارًا رسميًا فذكرنا المسؤول والمسار بدل التخمين. ولا نسمّي أي جواب معتمدًا من موظف لم يعتمده.</span>
+    <span>ثلاث شارات فقط: «من الموقع الرسمي» جواب منقول من موقع إتقان التربية بتاريخ ٢٩ ديسمبر ٢٠٢٦ ومعاه رابط المصدر، و«إجابات فريق مساعد إتقان» جواب كتبه فريق المشروع (١٢٨ جوابًا) من مصادر معلنة أو إرشاد عام أو توجيه للمسؤول، و«بانتظار اعتماد المسؤول» سؤال يحتاج قرارًا رسميًا فذكرنا المسؤول والمسار بدل التخمين. ولا نسمّي أي جواب معتمدًا من موظف لم يعتمده.</span>
   </div>
 </div>
 
@@ -782,7 +782,14 @@ const EN={
 "العلوم": "Science",
 "اللغة العربية": "Arabic",
 "الدراسات الإسلامية": "Islamic studies",
-"الاجتماعيات": "Social studies"
+"الاجتماعيات": "Social studies",
+"كل سؤال في المدرسة":"Every question at school ",
+"الطالب":"Student",
+"مُجاب":"answered",
+"مكتبة أسئلة عن المدرسة والمنصة، مصنّفة في تسعة أقسام. وكل جواب يحمل شارته: من الموقع الرسمي مع رابط المصدر، أو إجابة كتبها فريق مساعد إتقان، أو سؤال بانتظار اعتماد المسؤول عنه. لا إجابة بلا مصدر معلن.":"A library of school and platform questions, sorted into nine sections. Every answer carries its label: from the official site with its source link, written by the Masaed Itqan team, or still awaiting staff approval. No answer without a stated source.",
+"«بانتظار الاعتماد» = ٣٥ سؤالًا وصلت ولم يصل جوابها الرسمي بعد، وكلها في قسم «انتظار الاعتماد» أسفل الصفحة (نفس العدد في العدّاد والقسم). لا ننشر جوابًا قبل اعتماده.":"“Awaiting approval” = 35 questions received with no official answer yet, all listed in the “Awaiting approval” section at the bottom of the page (the counter and the section show the same number). No answer is published before approval.",
+"ثلاث شارات فقط: «من الموقع الرسمي» جواب منقول من موقع إتقان التربية بتاريخ ٢٩ ديسمبر ٢٠٢٦ ومعاه رابط المصدر، و«إجابات فريق مساعد إتقان» جواب كتبه فريق المشروع (١٢٨ جوابًا) من مصادر معلنة أو إرشاد عام أو توجيه للمسؤول، و«بانتظار اعتماد المسؤول» سؤال يحتاج قرارًا رسميًا فذكرنا المسؤول والمسار بدل التخمين. ولا نسمّي أي جواب معتمدًا من موظف لم يعتمده.":"Three labels only: “Official source” is an answer taken from the Itqan Al-Tarbiah site on 29 December 2026 with its source link; “Masaed Itqan team answers” is written by the project team (128 answers) from published sources, general guidance or a referral to staff; and “Awaiting staff approval” marks a question that needs an official decision, so we name the owner and the route instead of guessing. We never call an answer staff-approved unless staff approved it.",
+"٢٩ ديسمبر ٢٠٢٦":"29 December 2026"
 };
 
 let LANG="ar";
@@ -1132,7 +1139,7 @@ CATS.forEach((c,i)=>{
   const st=catStats(c);
   const d=document.createElement("div");
   d.className="cat";
-  d.innerHTML='<b>'+ar(st.n)+'</b><span>'+L(c)+'</span><em>'+ar(st.ans)+L(' مُجاب')+'</em>';
+  d.innerHTML='<b>'+ar(st.n)+'</b><span>'+L(c)+'</span><em>'+ar(st.ans)+(LANG==='en'?' answered':' مُجاب')+'</em>';
   d.onclick=()=>{const t=document.getElementById("sec-"+i); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});};
   catsEl.appendChild(d);
 });
@@ -1226,7 +1233,7 @@ function render(){
       if(!items.length) return;
       const head=document.createElement("div");
       head.className="sect"; head.id="sec-"+ci;
-      head.innerHTML='<h2>'+L(c)+'</h2><span class="cnt">'+ar(items.length)+L(' سؤالًا · ')+ar(items.filter(x=>x.s!=="p").length)+L(' مُجاب')+'</span>';
+      head.innerHTML='<h2>'+L(c)+'</h2><span class="cnt">'+(LANG==="en" ? (items.length+" questions · "+items.filter(x=>x.s!=="p").length+" answered") : (ar(items.length)+' سؤالًا · '+ar(items.filter(x=>x.s!=="p").length)+' مُجاب'))+'</span>';
       box.appendChild(head);
       const note=document.createElement("p"); note.className="sect-note"; note.textContent=L(CATNOTE[c]||"");
       box.appendChild(note);
@@ -1253,7 +1260,7 @@ $("#sTotal").textContent=ar(QA.length);
 $("#sOff").textContent=ar(offCount);
 $("#sTeam").textContent=ar(teamCount);
 $("#sPend").textContent=ar(pendCount);
-$("#sUpdated").textContent=CONFIG.lastUpdated;
+$("#sUpdated").textContent = (LANG==="en" ? (EN[CONFIG.lastUpdated]||CONFIG.lastUpdated.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))) : CONFIG.lastUpdated);
 $("#brandSub").textContent = LANG==="en" ? "Itqan Al-Tarbiah School · built by Grade 4A students" : (CONFIG.schoolName+" · من صنع "+CONFIG.team);
 $("#footNote").textContent = (LANG==="en"?"Last updated: ":"آخر تحديث: ")+CONFIG.lastUpdated;
 
