@@ -54,7 +54,11 @@ button{font-family:inherit}
 .nav{margin-inline-start:auto;display:flex;gap:6px}
 .nav a{color:rgba(255,255,255,.82);text-decoration:none;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:10px;transition:.18s}
 .nav a:hover{background:rgba(255,255,255,.09);color:#fff}
-@media(max-width:720px){.nav{display:none}}
+@media(max-width:720px){
+  .nav{display:none}
+  .lang-btn{position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);margin:0;z-index:6}
+}
+.topbar .wrap{position:relative}
 
 .hero{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 88% -10%,rgba(201,162,39,.20),transparent 62%),radial-gradient(700px 380px at 4% 110%,rgba(76,45,120,.55),transparent 60%),linear-gradient(160deg,var(--purple-800),var(--purple-900) 70%);color:#fff;padding:52px 0 54px}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.30;background-image:radial-gradient(rgba(231,200,115,.55) 1px,transparent 1.6px);background-size:22px 22px;mask-image:linear-gradient(to bottom,transparent,#000 35%,transparent 96%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 35%,transparent 96%)}
