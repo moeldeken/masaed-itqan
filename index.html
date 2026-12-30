@@ -300,11 +300,20 @@ h1,h2,h3,.hero h1,.section-head h2{font-family:Alexandria,Tajawal,system-ui,sans
 
 .kw{display:inline-block;margin:0 0 8px 8px;padding:7px 13px;border-radius:999px;background:rgba(46,26,71,.06);border:1px solid rgba(46,26,71,.10);font-size:13px;color:#2e1a47}
 .kw b{color:#8a6a1f;font-weight:700;font-size:12px}
-@media(max-width:560px){body{padding-bottom:92px}.fab{padding:9px 15px 9px 10px;font-size:13px;bottom:14px}.fab-ico{width:26px;height:26px}}
+@media(max-width:560px){
+  body{padding-bottom:92px}
+  .fab{padding:6px;width:52px;height:52px;justify-content:center;bottom:16px;left:14px;box-shadow:0 12px 28px -12px rgba(34,18,58,.8),inset 0 0 0 1px rgba(231,200,115,.35)}
+  .fab-ico{width:40px;height:40px}
+  .fab-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+.fab.fab-hide{transform:translateY(150%);opacity:0;pointer-events:none}
+.fab{transition:transform .26s ease,opacity .26s ease,box-shadow .18s ease}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:22px}
 .nums .n{background:rgba(255,255,255,.06);border:1px solid rgba(231,200,115,.22);border-radius:18px;padding:18px 14px;text-align:center;backdrop-filter:blur(6px)}
 .nums .n b{display:block;font-family:Cairo,Tajawal,sans-serif;font-size:30px;color:#f3d98a;font-variant-numeric:tabular-nums;line-height:1.2}
 .nums .n span{display:block;margin-top:6px;font-size:12.5px;color:rgba(255,255,255,.78)}
+html{scroll-behavior:smooth}
+h2,h3,section[id],div[id]{scroll-margin-top:86px}
 </style>
 
 <style>
@@ -1070,10 +1079,16 @@ const TOPICS=[
   ["التواصل والاستفسار",["تواصل","استفسار","شكوى","مقترح","هاتف","بريد","موعد"]],
   ["الأنشطة والمسابقات",["نشاط","أنشطة","رحلة","مسابقة","أولمبياد","رياضة","مهرجان"]],
   ["الصحة والسلامة",["صحة","ممرض","إسعاف","سلامة","حافلة مدرسية"]],
-  ["المرافق والخدمات",["مقصف","كافيتيريا","ساحة","فصول","مبنى","مرافق","تكييف"]]
+  ["المرافق والخدمات",["مقصف","كافيتيريا","ساحة","فصول","مبنى","مرافق","تكييف"]],
+  ["الإنجليزية",["انجليزي","إنجليزي","قواعد","زمن","أفعال","english","present","simple","past","tense","verb","grammar","vocabulary","essay","unit","lesson"]],
+  ["الرياضيات",["رياضيات","رياضه","حساب","جمع","طرح","ضرب","قسمة","كسر","كسور","معادلة","مسألة","هندسة","math","maths","fraction","multiplication","division","geometry"]],
+  ["العلوم",["علوم","تجربة","خلية","طاقة","مادة","كائنات","نبات","حيوان","science","experiment","cell","energy"]],
+  ["اللغة العربية",["عربي","العربية","نحو","إعراب","اعراب","إملاء","املاء","قراءة","تعبير","خط"]],
+  ["الدراسات الإسلامية",["قرآن","قران","توحيد","فقه","حديث","تفسير","سورة","صلاة","وضوء"]],
+  ["الاجتماعيات",["اجتماعيات","تاريخ","جغرافيا","خريطة","وطن","هوية"]]
 ];
 function normTok(w){
-  w=String(w||"").replace(/[\u064B-\u0652\u0640]/g,"");
+  w=String(w||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"");
   w=w.replace(/^(وال|بال|كال|فال|لل|ال|و|ف|ب|ك|ل)/,"");
   return w;
 }
@@ -1618,10 +1633,19 @@ function openChat(){
   }
   chatInput.focus();
 }
+let lastY=window.scrollY;
+window.addEventListener("scroll",function(){
+  const y=window.scrollY, d=y-lastY;
+  if(Math.abs(d)<8) return;
+  if(y<120){ fab.classList.remove("fab-hide"); }
+  else if(d>0){ fab.classList.add("fab-hide"); }
+  else { fab.classList.remove("fab-hide"); }
+  lastY=y;
+},{passive:true});
 fab.addEventListener("click",openChat);
-document.getElementById("chatClose").addEventListener("click",()=>{chatEl.hidden=true;fab.style.display="";});
+document.getElementById("chatClose").addEventListener("click",()=>{chatEl.hidden=true;fab.style.display="";fab.classList.remove("fab-hide");});
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape" && !chatEl.hidden){ chatEl.hidden=true; fab.style.display=""; fab.focus(); }
+  if(e.key==="Escape" && !chatEl.hidden){ chatEl.hidden=true; fab.style.display=""; fab.classList.remove("fab-hide"); fab.focus(); }
 });
 chatForm.addEventListener("submit",e=>{e.preventDefault();const v=chatInput.value;chatInput.value="";reply(v);});
 
