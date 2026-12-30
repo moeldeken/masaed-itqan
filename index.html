@@ -328,6 +328,7 @@ html[dir=ltr] .chat{left:auto;right:20px}
 html[dir=ltr] .msg{text-align:left}
 html[dir=ltr] .qa-q{text-align:left}
 html[dir=ltr] .search input{text-align:left}
+.en-note{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:rgba(231,200,115,.14);border:1px solid rgba(231,200,115,.35);font-size:12.5px;color:#4a3b1a;line-height:1.7}
 </style>
 
 <style>
@@ -404,6 +405,7 @@ html[dir=ltr] .search input{text-align:left}
     </div>
 
     <div class="cats" id="cats"></div>
+    <p class="en-note" id="enNote" hidden>English translation of the Arabic original — the Arabic text is authoritative. الترجمة الإنجليزية، والنص العربي هو الأصل.</p>
 
     <div class="stats">
       <div class="stat"><b id="sTotal">242</b><span>سؤالًا في المكتبة</span></div>
@@ -848,6 +850,7 @@ function applyLang(lang){
   }else{
     _walk(document.body,function(n){ if(_orig.has(n)) n.nodeValue=_orig.get(n); });
   }
+  const en=document.getElementById("enNote"); if(en) en.hidden = (LANG!=="en");
   const b=document.getElementById("langBtn");
   if(b){ b.textContent = (LANG==="en"?"ع":"EN"); b.setAttribute("aria-label", LANG==="en"?"التبديل إلى العربية":"Switch to English"); }
   document.title = LANG==="en" ? "Masaed Itqan — School Q&A library" : "مساعد إتقان — مكتبة أسئلة وأجوبة المدرسة";
@@ -1165,7 +1168,7 @@ function matches(it){
   if(!norm(state.q)) return true;
   const ts=(typeof toks2==="function")? toks2(state.q) : norm(state.q).split(/\s+/);
   if(!ts.length) return true;
-  const hay=norm(it.q+" "+it.a+" "+it.c+" "+(it.by||""));
+  const _e=ENQA[it.q]; const hay=norm(it.q+" "+it.a+" "+it.c+" "+(it.by||"")+(_e?(" "+_e.q+" "+_e.a):""));
   const hayStem=hay.split(/\s+/).map(w=>{try{return stem2(w);}catch(e){return w;}}).join(" ");
   return ts.every(t=>hay.includes(t)||hayStem.includes(t));
 }
@@ -1186,6 +1189,9 @@ function srcLinks(it){
     return '<a href="'+p[1]+'" target="_blank" rel="noopener">'+p[0]+' ↗</a>';
   }).join("")+'</div>';
 }
+let ENQA={};
+fetch("qa-en.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){ENQA=d||{}; if(LANG==="en"){try{render();}catch(e){}}}).catch(function(){});
+function trOf(it){ return (LANG==="en" && ENQA && ENQA[it.q]) ? ENQA[it.q] : null; }
 function card(it){
   const el=document.createElement("article");
   el.className="card"+(it.s==="p"?" pend":"");
@@ -1194,10 +1200,12 @@ function card(it){
     : (it.s==="t"
       ? '<span class="team">'+L('بقلم: ')+it.by+'</span><span>· '+it.d+'</span>'
       : '<span class="pending">'+L('المسؤول عنها: ')+it.by+'</span><span>· '+it.d+'</span>');
+  const _tr=trOf(it);
+  const _q=_tr?_tr.q:it.q, _a=_tr?_tr.a:it.a;
   el.innerHTML =
     '<div class="top"><span class="tag">'+L(it.c)+'</span>'+srcBadge(it)+'</div>'+
-    '<button type="button" class="qa-q" aria-expanded="false"><span class="qtext">'+it.q+'</span><span class="chev" aria-hidden="true">▾</span></button>'+
-    '<div class="qa-a" hidden><p class="a">'+it.a+'</p>'+srcLinks(it)+
+    '<button type="button" class="qa-q" aria-expanded="false"><span class="qtext">'+_q+'</span><span class="chev" aria-hidden="true">▾</span></button>'+
+    '<div class="qa-a" hidden><p class="a">'+_a+'</p>'+srcLinks(it)+
     '<div class="meta">'+meta+'<button class="iconbtn" data-copy="1">'+L("نسخ")+'</button><button class="iconbtn" data-wa="1">'+L("مشاركة واتساب")+'</button></div></div>';
   const qbtn = el.querySelector(".qa-q"), qpanel = el.querySelector(".qa-a");
   qbtn.onclick = () => {
@@ -1207,12 +1215,12 @@ function card(it){
     el.classList.toggle("open", !open);
   };
   el.querySelector("[data-wa]").onclick=()=>{
-    const txt=it.q+"\n\n"+it.a+"\n\n— مساعد إتقان · مدرسة إتقان التربية\nhttps://moeldeken.github.io/masaed-itqan/";
+    const txt=(trOf(it)?trOf(it).q:it.q)+"\n\n"+(trOf(it)?trOf(it).a:it.a)+"\n\n— مساعد إتقان · مدرسة إتقان التربية\nhttps://moeldeken.github.io/masaed-itqan/";
     window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
   };
   el.querySelector("[data-copy]").onclick=async e=>{
     const b=e.currentTarget;
-    const txt=it.q+"\n"+it.a+"\n(مساعد إتقان — "+(it.s==="o"?"المصدر: الموقع الرسمي":(it.s==="t"?"إجابة فريق مساعد إتقان":"بانتظار اعتماد: "+it.by))+")";
+    const txt=(trOf(it)?trOf(it).q:it.q)+"\n"+(trOf(it)?trOf(it).a:it.a)+"\n(مساعد إتقان — "+(it.s==="o"?"المصدر: الموقع الرسمي":(it.s==="t"?"إجابة فريق مساعد إتقان":"بانتظار اعتماد: "+it.by))+")";
     try{await navigator.clipboard.writeText(txt);b.textContent=L("تم النسخ ✓");}catch(err){b.textContent=L("تعذّر النسخ");}
     setTimeout(()=>b.textContent=L("نسخ"),1500);
   };
@@ -1278,7 +1286,7 @@ $("#kP").textContent=ar(pendCount);
 $("#kS").textContent=ar(Object.values(loadLog()).reduce((a,b)=>a+b,0));
 try{ countUp(document.getElementById("kQ"), QA.length); countUp(document.getElementById("kOff"), QA.filter(x=>x.s==="o").length); countUp(document.getElementById("kTeam"), QA.filter(x=>x.s==="t").length); countUp(document.getElementById("kP"), QA.filter(x=>x.s==="p").length); }catch(e){}
 
-$("#pending").innerHTML=QA.filter(x=>x.s==="p").slice(0,6).map(t=>'<li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5v.01"></path><circle cx="12" cy="12" r="9"></circle></svg><span>'+t.q+'</span></li>').join("");
+$("#pending").innerHTML=QA.filter(x=>x.s==="p").slice(0,6).map(t=>'<li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5v.01"></path><circle cx="12" cy="12" r="9"></circle></svg><span>'+(trOf(t)?trOf(t).q:t.q)+'</span></li>').join("");
 
 function loadLog(){try{return JSON.parse(localStorage.getItem("masaed_log")||"{}");}catch(e){return {};}}
 function saveLog(o){try{localStorage.setItem("masaed_log",JSON.stringify(o));}catch(e){}}
