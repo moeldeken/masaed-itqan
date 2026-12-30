@@ -1195,11 +1195,13 @@ function trOf(it){ return (LANG==="en" && ENQA && ENQA[it.q]) ? ENQA[it.q] : nul
 function card(it){
   const el=document.createElement("article");
   el.className="card"+(it.s==="p"?" pend":"");
+  const _by = (LANG==="en" && ENQA._by && ENQA._by[it.by]) ? ENQA._by[it.by] : it.by;
+  const _d  = (LANG==="en" && ENQA._dates && ENQA._dates[it.d]) ? ENQA._dates[it.d] : it.d;
   const meta = it.s==="o"
-    ? '<span class="verified">'+L('المصدر: ')+(it.by||L('الموقع الرسمي'))+'</span><span>· '+it.d+'</span>'
+    ? '<span class="verified">'+L('المصدر: ')+(_by||L('الموقع الرسمي'))+'</span><span>· '+_d+'</span>'
     : (it.s==="t"
-      ? '<span class="team">'+L('بقلم: ')+it.by+'</span><span>· '+it.d+'</span>'
-      : '<span class="pending">'+L('المسؤول عنها: ')+it.by+'</span><span>· '+it.d+'</span>');
+      ? '<span class="team">'+L('بقلم: ')+_by+'</span><span>· '+_d+'</span>'
+      : '<span class="pending">'+L('المسؤول عنها: ')+_by+'</span><span>· '+_d+'</span>');
   const _tr=trOf(it);
   const _q=_tr?_tr.q:it.q, _a=_tr?_tr.a:it.a;
   el.innerHTML =
