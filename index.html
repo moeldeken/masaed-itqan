@@ -789,7 +789,17 @@ const EN={
 "مكتبة أسئلة عن المدرسة والمنصة، مصنّفة في تسعة أقسام. وكل جواب يحمل شارته: من الموقع الرسمي مع رابط المصدر، أو إجابة كتبها فريق مساعد إتقان، أو سؤال بانتظار اعتماد المسؤول عنه. لا إجابة بلا مصدر معلن.":"A library of school and platform questions, sorted into nine sections. Every answer carries its label: from the official site with its source link, written by the Masaed Itqan team, or still awaiting staff approval. No answer without a stated source.",
 "«بانتظار الاعتماد» = ٣٥ سؤالًا وصلت ولم يصل جوابها الرسمي بعد، وكلها في قسم «انتظار الاعتماد» أسفل الصفحة (نفس العدد في العدّاد والقسم). لا ننشر جوابًا قبل اعتماده.":"“Awaiting approval” = 35 questions received with no official answer yet, all listed in the “Awaiting approval” section at the bottom of the page (the counter and the section show the same number). No answer is published before approval.",
 "ثلاث شارات فقط: «من الموقع الرسمي» جواب منقول من موقع إتقان التربية بتاريخ ٢٩ ديسمبر ٢٠٢٦ ومعاه رابط المصدر، و«إجابات فريق مساعد إتقان» جواب كتبه فريق المشروع (١٢٨ جوابًا) من مصادر معلنة أو إرشاد عام أو توجيه للمسؤول، و«بانتظار اعتماد المسؤول» سؤال يحتاج قرارًا رسميًا فذكرنا المسؤول والمسار بدل التخمين. ولا نسمّي أي جواب معتمدًا من موظف لم يعتمده.":"Three labels only: “Official source” is an answer taken from the Itqan Al-Tarbiah site on 29 December 2026 with its source link; “Masaed Itqan team answers” is written by the project team (128 answers) from published sources, general guidance or a referral to staff; and “Awaiting staff approval” marks a question that needs an official decision, so we name the owner and the route instead of guessing. We never call an answer staff-approved unless staff approved it.",
-"٢٩ ديسمبر ٢٠٢٦":"29 December 2026"
+"٢٩ ديسمبر ٢٠٢٦":"29 December 2026",
+"مدرسة إتقان التربية":"Itqan Al-Tarbiah School",
+"المزيد (":"More (" ,
+" متبقيًا)":" left)" ,
+"أنت:":"You:" ,
+"للمعلم":"For teachers" ,
+"للطالب":"For students" ,
+"المصادر الرسمية المستخدمة":"Official sources used" ,
+"تصنيفات موضوعية من كل الأجهزة، بلا أسماء أو أرقام.":"Topic categories from all devices, with no names and no numbers." ,
+"إجابة من الموقع الرسمي تحمل رابطه، وإجابة من الموظف تحمل اسمه وتاريخ اعتمادها.":"An official-site answer carries its link; a staff answer carries their name and the approval date." ,
+"كل رابط هنا لجهة رسمية، وكل نطاق متحقق من مرجع رسمي: مدرستي من صفحات وزارة التعليم، ونور والوزارة من نطاقات moe.gov.sa، وعين من نطاق edu.sa التابع لشركة تطوير للخدمات التعليمية، وهيئة تقويم التعليم من نطاق gov.sa الحكومي. ولا يوجد هنا أي رابط مقيد أو صفحة داخلية. بعض المنصات الحكومية قد لا تفتح من بعض الشبكات؛ لو ما فتح عندك رابط، جرّبه من شبكة ثانية أو من الجوال.":"Every link here points to an official body, and every domain is verified against an official reference: Madrasati from Ministry of Education pages, Noor and the Ministry from moe.gov.sa, Ain from the edu.sa domain of Tatweer Educational Services, and the Evaluation Commission from the government gov.sa domain. No restricted links or internal pages appear here. Some government platforms may not open on every network; if a link does not load, try another network or your phone."
 };
 
 let LANG="ar";
@@ -815,6 +825,7 @@ function applyLang(lang){
   try{ render(); }catch(e){}
   try{ renderBars(); }catch(e){}
   try{ loadTop(); }catch(e){}
+  try{ renderCats(); }catch(e){}
   const q=document.getElementById("q");
   if(q){
     q.placeholder = LANG==="en" ? "Type your question… e.g. password, registration, fees" : "اكتب سؤالك… مثال: كلمة المرور، التسجيل، الرسوم";
@@ -1135,14 +1146,18 @@ const CATNOTE = {
 };
 function catStats(c){const l=QA.filter(x=>x.c===c);return {n:l.length,ans:l.filter(x=>x.s!=="p").length};}
 const catsEl = $("#cats");
-CATS.forEach((c,i)=>{
+function renderCats(){
+  catsEl.innerHTML="";
+  CATS.forEach((c,i)=>{
   const st=catStats(c);
   const d=document.createElement("div");
   d.className="cat";
-  d.innerHTML='<b>'+ar(st.n)+'</b><span>'+L(c)+'</span><em>'+ar(st.ans)+(LANG==='en'?' answered':' مُجاب')+'</em>';
-  d.onclick=()=>{const t=document.getElementById("sec-"+i); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});};
-  catsEl.appendChild(d);
-});
+  d.innerHTML='<b>'+(LANG==='en'?st.n:ar(st.n))+'</b><span>'+L(c)+'</span><em>'+(LANG==='en'?st.ans+' answered':ar(st.ans)+' مُجاب')+'</em>';
+    d.onclick=()=>{const t=document.getElementById("sec-"+i); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});};
+    catsEl.appendChild(d);
+  });
+}
+renderCats();
 
 $("#srcToggle").addEventListener("click",e=>{
   const btn=e.target.closest("button[data-src]"); if(!btn) return;
