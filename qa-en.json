@@ -389,7 +389,7 @@
 },
 "كيف أعرف أن الجواب رسمي؟": {
 "q": "How do I know if the answer is official?",
-"a": "Look at the answer badge: «From the official website» with the source link means an answer from the website, «Itqan Assistant Team Answers» means an answer from the team, and «Pending official approval» means it has not been approved yet."
+"a": "Look at the answer badge: «From the official website» with the source link means an answer from the website, «Masaed Itqan team Answers» means an answer from the team, and «Pending official approval» means it has not been approved yet."
 },
 "ماذا أفعل إذا اختلف جواب المكتبة مع كلام المعلم؟": {
 "q": "What do I do if the library's answer differs from what the teacher said?",
@@ -978,15 +978,15 @@
 "الموقع الرسمي — صوتك مسموع": "Official Website — Sautak Masmoo",
 "رائد النشاط الطلابي": "Student Activity Pioneer",
 "شؤون الطلاب": "Student Affairs",
-"فريق مساعد إتقان": "Itqan Assistant Team",
-"فريق مساعد إتقان — نقلًا عن التقويم الدراسي وتغطية صحفية": "Itqan Assistant Team — Adapted from the Academic Calendar and press coverage",
-"فريق مساعد إتقان — نقلًا عن التقويم الدراسي ١٤٤٨ (استعد، تحديث ٢٥ ديسمبر ٢٠٢٦)": "Itqan Assistant Team — Adapted from the 1448 Academic Calendar (Get Ready, updated Dec 25, 2026)",
-"فريق مساعد إتقان — نقلًا عن الحساب الرسمي للمدارس على X": "Itqan Assistant Team — Via the official schools' account on X",
-"فريق مساعد إتقان — نقلًا عن تعميم تعليم الرياض": "Itqan Assistant Team — Via Riyadh Education circular",
-"فريق مساعد إتقان — نقلًا عن تعميم وزارة التعليم": "Itqan Assistant Team — Via Ministry of Education circular",
-"فريق مساعد إتقان — نقلًا عن تغطية صحفية": "Itqan Assistant Team — via press coverage",
-"فريق مساعد إتقان — نقلًا عن تغطية صحفية (اليوم ٢٦ ديسمبر ٢٠٢٦، استعد تحديث ١٤ ديسمبر ٢٠٢٦)": "Itqan Assistant Team — via press coverage (as of Dec 26, 2026; updated Dec 14, 2026)",
-"فريق مساعد إتقان — نقلًا عن تغطية صحفية لتعميم تعليم الرياض (أحوال ٨ ديسمبر ٢٠٢٦، استعد تحديث ١٤ ديسمبر ٢٠٢٦)": "Itqan Assistant Team — via press coverage of Riyadh Education circular (as of Dec 8, 2026; updated Dec 14, 2026)",
+"فريق مساعد إتقان": "Masaed Itqan team",
+"فريق مساعد إتقان — نقلًا عن التقويم الدراسي وتغطية صحفية": "Masaed Itqan team — Adapted from the Academic Calendar and press coverage",
+"فريق مساعد إتقان — نقلًا عن التقويم الدراسي ١٤٤٨ (استعد، تحديث ٢٥ ديسمبر ٢٠٢٦)": "Masaed Itqan team — Adapted from the 1448 Academic Calendar (Get Ready, updated Dec 25, 2026)",
+"فريق مساعد إتقان — نقلًا عن الحساب الرسمي للمدارس على X": "Masaed Itqan team — Via the official schools' account on X",
+"فريق مساعد إتقان — نقلًا عن تعميم تعليم الرياض": "Masaed Itqan team — Via Riyadh Education circular",
+"فريق مساعد إتقان — نقلًا عن تعميم وزارة التعليم": "Masaed Itqan team — Via Ministry of Education circular",
+"فريق مساعد إتقان — نقلًا عن تغطية صحفية": "Masaed Itqan team — via press coverage",
+"فريق مساعد إتقان — نقلًا عن تغطية صحفية (اليوم ٢٦ ديسمبر ٢٠٢٦، استعد تحديث ١٤ ديسمبر ٢٠٢٦)": "Masaed Itqan team — via press coverage (as of Dec 26, 2026; updated Dec 14, 2026)",
+"فريق مساعد إتقان — نقلًا عن تغطية صحفية لتعميم تعليم الرياض (أحوال ٨ ديسمبر ٢٠٢٦، استعد تحديث ١٤ ديسمبر ٢٠٢٦)": "Masaed Itqan team — via press coverage of Riyadh Education circular (as of Dec 8, 2026; updated Dec 14, 2026)",
 "مسؤول الأمن والسلامة": "Security and Safety Officer",
 "مسؤول المنصة": "Platform Administrator",
 "معلم المادة": "Subject Teacher",
