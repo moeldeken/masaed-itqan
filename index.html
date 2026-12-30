@@ -799,7 +799,8 @@ const EN={
 "المصادر الرسمية المستخدمة":"Official sources used" ,
 "تصنيفات موضوعية من كل الأجهزة، بلا أسماء أو أرقام.":"Topic categories from all devices, with no names and no numbers." ,
 "إجابة من الموقع الرسمي تحمل رابطه، وإجابة من الموظف تحمل اسمه وتاريخ اعتمادها.":"An official-site answer carries its link; a staff answer carries their name and the approval date." ,
-"كل رابط هنا لجهة رسمية، وكل نطاق متحقق من مرجع رسمي: مدرستي من صفحات وزارة التعليم، ونور والوزارة من نطاقات moe.gov.sa، وعين من نطاق edu.sa التابع لشركة تطوير للخدمات التعليمية، وهيئة تقويم التعليم من نطاق gov.sa الحكومي. ولا يوجد هنا أي رابط مقيد أو صفحة داخلية. بعض المنصات الحكومية قد لا تفتح من بعض الشبكات؛ لو ما فتح عندك رابط، جرّبه من شبكة ثانية أو من الجوال.":"Every link here points to an official body, and every domain is verified against an official reference: Madrasati from Ministry of Education pages, Noor and the Ministry from moe.gov.sa, Ain from the edu.sa domain of Tatweer Educational Services, and the Evaluation Commission from the government gov.sa domain. No restricted links or internal pages appear here. Some government platforms may not open on every network; if a link does not load, try another network or your phone."
+"كل رابط هنا لجهة رسمية، وكل نطاق متحقق من مرجع رسمي: مدرستي من صفحات وزارة التعليم، ونور والوزارة من نطاقات moe.gov.sa، وعين من نطاق edu.sa التابع لشركة تطوير للخدمات التعليمية، وهيئة تقويم التعليم من نطاق gov.sa الحكومي. ولا يوجد هنا أي رابط مقيد أو صفحة داخلية. بعض المنصات الحكومية قد لا تفتح من بعض الشبكات؛ لو ما فتح عندك رابط، جرّبه من شبكة ثانية أو من الجوال.":"Every link here points to an official body, and every domain is verified against an official reference: Madrasati from Ministry of Education pages, Noor and the Ministry from moe.gov.sa, Ain from the edu.sa domain of Tatweer Educational Services, and the Evaluation Commission from the government gov.sa domain. No restricted links or internal pages appear here. Some government platforms may not open on every network; if a link does not load, try another network or your phone.",
+"آخر تحديث: ٢٩ ديسمبر ٢٠٢٦":"Last updated: 29 December 2026"
 };
 
 let LANG="ar";
@@ -1258,7 +1259,7 @@ function render(){
       if(items.length>shown.length){
         const b=document.createElement("button");
         b.type="button"; b.className="btn more";
-        b.textContent=L("المزيد (")+ar(items.length-shown.length)+L(" متبقيًا)");
+        b.textContent=L("المزيد (")+(LANG==="en"?(items.length-shown.length):ar(items.length-shown.length))+L(" متبقيًا)");
         b.onclick=()=>{ state.more=state.more||{}; state.more[ci]=((state.more[ci])||0)+1; render(); b.blur(); };
         box.appendChild(b);
       }
@@ -1381,7 +1382,7 @@ function loadTop(){
   fetch(ST_URL+"?a=top",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
     if(d && Array.isArray(d.top) && d.top.length){
       renderTop(d.top);
-      const el=document.getElementById("topNote"); if(el) el.textContent="تصنيفات موضوعية من كل الأجهزة، بلا أسماء أو أرقام.";
+      const el=document.getElementById("topNote"); if(el) el.textContent=L("تصنيفات موضوعية من كل الأجهزة، بلا أسماء أو أرقام.");
     }
   }).catch(function(){});
 }
