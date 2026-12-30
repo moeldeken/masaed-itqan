@@ -315,6 +315,14 @@ h1,h2,h3,.hero h1,.section-head h2{font-family:Alexandria,Tajawal,system-ui,sans
 .nums .n span{display:block;margin-top:6px;font-size:12.5px;color:rgba(255,255,255,.78)}
 html{scroll-behavior:smooth}
 h2,h3,section[id],div[id]{scroll-margin-top:86px}
+.lang-btn{margin-inline-start:10px;border:1px solid rgba(231,200,115,.55);background:rgba(255,255,255,.08);color:#f3d98a;font:inherit;font-weight:800;font-size:12.5px;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer;letter-spacing:.5px;transition:background .18s}
+.lang-btn:hover{background:rgba(231,200,115,.18)}
+html[dir=ltr] .hero-copy,html[dir=ltr] .lead,html[dir=ltr] .sect-note,html[dir=ltr] .card,html[dir=ltr] .step{text-align:left}
+html[dir=ltr] .fab{left:auto;right:20px}
+html[dir=ltr] .chat{left:auto;right:20px}
+html[dir=ltr] .msg{text-align:left}
+html[dir=ltr] .qa-q{text-align:left}
+html[dir=ltr] .search input{text-align:left}
 </style>
 
 <style>
@@ -364,6 +372,7 @@ h2,h3,section[id],div[id]{scroll-margin-top:86px}
       <a href="#how">كيف يعمل</a>
       <a href="#links">المواقع الرسمية</a>
       <a href="#src">المصادر</a>
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Switch to English">EN</button>
     </nav>
   </div>
 </div>
@@ -615,6 +624,220 @@ h2,h3,section[id],div[id]{scroll-margin-top:86px}
   </div>
 </footer>
 
+<script>
+/* ===== التبديل بين العربية والإنجليزية ===== */
+const EN={
+"مساعد إتقان": "Masaed Itqan",
+"مدرسة إتقان التربية · من صنع طلاب الصف الرابع أ": "Itqan Al-Tarbiah School · built by Grade 4A students",
+"المكتبة": "Library",
+"لوحة الاستخدام": "Dashboard",
+"كيف يعمل": "How it works",
+"المواقع الرسمية": "Official sites",
+"المصادر": "Sources",
+"من صنع": "Built by",
+"كل سؤال في المدرسة": "Every question at school",
+"ومعه مصدره.": "comes with its source.",
+"مكتبة أسئلة وأجوبة · من صنع الطلاب": "A Q&A library · built by students",
+"مكتبة أسئلة عن المدرسة والمنصة، مصنّفة في تسعة أقسام. وكل جواب يحمل شاره: من الموقع الرسمي مع رابط المصدر أو إجابة كتبها فريق مساعد إتقان، أو سؤال بانتظار اعتماد المسؤول عنه. لا إجابة بلا مصدر معلن.": "A library of school and platform questions, sorted into nine sections. Every answer carries its label: taken from the official site with its source link, written by the Masaed Itqan team, or still awaiting staff approval. No answer without a stated source.",
+"ابحث": "Search",
+"من الموقع الرسمي": "Official source",
+"إجابات الفريق": "Team answers",
+"بانتظار الاعتماد": "Awaiting approval",
+"الكل": "All",
+"سؤالًا في المكتبة": "questions in the library",
+"إجابة من الموقع الرسمي": "answers from the official site",
+"إجابات فريق مساعد إتقان": "answers by the Masaed Itqan team",
+"بانتظار اعتماد المسؤول": "awaiting staff approval",
+"آخر تحديث": "Last updated",
+"طالب وطالبة في مدارسنا": "students across our schools",
+"مجمعات تعليمية": "school campuses",
+"مسارات تعليمية": "education tracks",
+"موظف وموظفة": "staff members",
+"بمصدر رسمي": "with an official source",
+"ما يُسأل فعلًا، وما ينقصنا أن نجيب عنه.": "What is actually asked, and what we still need to answer.",
+"طالب": "Student",
+"ولي أمر": "Parent",
+"اختيارك يزيد العدّاد فقط، بلا اسم ولا بيانات.": "Your choice only adds to a counter — no name, no data.",
+"زيارة للمنصة": "platform visits",
+"سؤال سُئل": "questions asked",
+"سؤال في المكتبة": "questions in the library",
+"بقلم فريق الطلاب": "written by the student team",
+"بحث مسجّل على هذا الجهاز": "searches logged on this device",
+"أكثر ما يُبحث عنه": "Most searched topics",
+"تصنيفات موضوعية فقط (رسوم، تسجيل، اختبارات…) تُجمع من كل الأجهزة: لا نصوص أسئلة، ولا أسماء، ولا أرقام. عدّاد «بحث مسجّل» يخص هذا الجهاز.": "Topic categories only (fees, registration, exams…), gathered from all devices: no question text, no names, no numbers. The “searches logged” counter belongs to this device.",
+"أسئلة تنتظر اعتماد المسؤول": "Questions awaiting staff approval",
+"كل سؤال منها يُحوَّل إلى المسؤول عنه، ولا يُنشر له جواب قبل اعتماده.": "Each one is passed to the staff member responsible, and no answer is published before approval.",
+"ثلاث خطوات، وقاعدة واحدة: لا إجابة بلا مصدر.": "Three steps, one rule: no answer without a source.",
+"يسأل الطالب أو ولي الأمر": "A student or parent asks",
+"عبر المجموعة أو زر السؤال. السؤال يُسجَّل كما هو، ويُصنَّف في قسمه.": "Through the group or the ask button. The question is logged as written and filed under its section.",
+"فريق الصف الرابع أ يبحث عن الجواب": "The Grade 4A team researches the answer",
+"يبدأ من الموقع الرسمي، ثم يقابل الموظف المسؤول عن السؤال ويكتب الإجابة بلغته.": "They start from the official site, then meet the staff member responsible and write the answer in their words.",
+"تُنشر مع مصدرها": "Published with its source",
+"إجابة من الموقع الرسمي تحمل رابطه، وإجابة من الموظف تحمل اسمه وتاريخ اعتماده.": "An official-site answer carries its link; a staff answer carries their name and approval date.",
+"المواقع الرسمية المهمة": "Key official websites",
+"روابط عامة فقط لجهات رسمية، وكل نطاق متحقق من مرجع رسمي. اضغط اسم الموقع ويوصلك مباشرة.": "Public links to official bodies only, each domain verified against an official reference. Tap a name to go straight there.",
+"لولي الأمر": "For parents",
+"المتابعة اليومية والتواصل والتسجيل.": "Daily follow-up, communication and registration.",
+"المراجع الرسمية والخدمات المهنية.": "Official references and professional services.",
+"أقل روابط تنفعك في الدراسة والمتابعة.": "The essential links for study and follow-up.",
+"الموقع الرسمي لإتقان التربية": "Itqan Al-Tarbiah official site",
+"المجمعات والمسارات والقيم، ومنه تدخل على بقية خدمات الشركة.": "Campuses, tracks and values, and the gateway to the group’s other services.",
+"منصة إتقان التعليمية": "Itqan learning platform",
+"بوابة الطالب وولي الأمر: الواجبات والاختبارات ومتابعة الأبناء.": "Student and parent portal: homework, exams and progress.",
+"نظام نور": "Noor system",
+"نظام وزارة التعليم: الدرجات والحضور وبيانات الطالب.": "Ministry of Education system: grades, attendance and student records.",
+"دليل هواتف إتقان التربية": "Itqan phone directory",
+"أرقام الفروع والأقسام، وواتساب مباشر لكل قسم.": "Branch and department numbers, with direct WhatsApp for each.",
+"صوتك مسموع": "Your Voice Is Heard",
+"قناة رسمية للشكاوى والمقترحات، وتتابع طلبك برقم مرجعي.": "Official complaints and suggestions channel; track your request by reference number.",
+"سجّل اهتمامك": "Register your interest",
+"نموذج قصير لمن يريد التسجيل، ويتواصل معه فريق التسجيل.": "A short form for families who want to enrol; the admissions team follows up.",
+"منصة مدرستي": "Madrasati platform",
+"منصة وزارة التعليم للدراسة عن بُعد: الدروس والواجبات والاختبارات.": "The Ministry’s remote-learning platform: lessons, homework and exams.",
+"الإدارة العامة للتعليم بمنطقة الرياض": "Riyadh Education Directorate",
+"الجهة التعليمية الرسمية في الرياض: تعاميمها وأخبارها ومكاتب التعليم.": "The official education authority in Riyadh: circulars, news and local offices.",
+"منصة إتقان التعليمية — لوحة المعلم": "Itqan platform — teacher dashboard",
+"الفصول والواجبات والاختبارات والتقييم الذاتي وبنك الأسئلة.": "Classes, homework, exams, self-assessment and the question bank.",
+"وزارة التعليم": "Ministry of Education",
+"الأنظمة واللوائح والتعاميم والأدلة الرسمية.": "Regulations, circulars and official guides.",
+"تعاميم إدارة الرياض ومكاتب التعليم التابعة لها.": "Circulars from the Riyadh directorate and its local offices.",
+"لرفع ملاحظة أو مقترح ومتابعته حتى الإغلاق.": "Raise a note or suggestion and follow it to closure.",
+"للوصول المباشر للقسم المسؤول بدل الدوران.": "Reach the right department directly.",
+"عين الإثرائية": "Ain enrichment portal",
+"بوابة التعليم الوطنية: دروس ومواد إثرائية تخدم المقرر.": "The national education portal: lessons and enrichment material for the curriculum.",
+"الفصول الافتراضية والواجبات والاختبارات الإلكترونية.": "Virtual classrooms, homework and online exams.",
+"هيئة تقويم التعليم والتدريب": "Education and Training Evaluation Commission",
+"الاختبارات الوطنية (نافس) والمعايير والتراخيص المهنية.": "National assessments (NAFS), standards and professional licences.",
+"دخولك اليومي: الواجبات والاختبارات والمواد.": "Your daily entry point: homework, exams and subjects.",
+"درجاتك وحضورك وبطاقة بياناتك.": "Your grades, attendance and student record.",
+"التقويم الدراسي والإجازات والإعلانات الرسمية.": "The school calendar, holidays and official announcements.",
+"لو عندك ملاحظة على خدمة أو مقترح.": "If you have a note on a service or a suggestion.",
+"حصصك ودروسك وواجباتك عن بُعد.": "Your classes, lessons and homework remotely.",
+"دروس ومقاطع إثرائية تساعدك في الفهم والمراجعة.": "Lessons and enrichment clips to help you understand and revise.",
+"ابحث بالكلمة، أو اختر القسم، أو اعرض المعتمد فقط.": "Search by word, pick a section, or show only approved answers.",
+"لم نجد سؤالك": "We did not find your question",
+"أرسله لنا، وسيبحث عنه فريق الصف الرابع أ مع المسؤول ويُضيف الإجابة هنا.": "Send it to us and the Grade 4A team will research it with staff and add the answer here.",
+"اسأل مساعد إتقان": "Ask Masaed Itqan",
+"أرسل سؤالك للفريق": "Send your question to the team",
+"وسيلة تواصل اختيارية (جوال أو بريد) — تظهر للفريق فقط": "Optional contact (mobile or email) — visible to the team only",
+"أرسل السؤال": "Send question",
+"اسأل دَلّول الآن": "Ask Dalloul now",
+"يُرسل نص السؤال، ووسيلة التواصل إن كتبتها، إلى فريق المنصة فقط ولا تُنشر على الصفحة. بلا اسم ولا أي بيانات أخرى.": "The question text, and your contact if you add it, go to the platform team only and are not published. No name, no other data.",
+"وصلنا سؤالك ✅": "We received your question ✅",
+"سنبحث عن الجواب الرسمي وننشره هنا.": "We will look up the official answer and publish it here.",
+"لم يصل السؤال. تأكد من الاتصال وحاول مرة أخرى.": "The question did not arrive. Check your connection and try again.",
+"جارٍ الإرسال…": "Sending…",
+"نسخ": "Copy",
+"مشاركة واتساب": "Share on WhatsApp",
+"تم النسخ ✓": "Copied ✓",
+"تعذّر النسخ": "Copy failed",
+"من الموقع الرسمي ": "official site ",
+"دليلك في إتقان · من المكتبة وبمساعدة ذكية": "Your guide at Itqan · library answers plus smart help",
+"اسأل دَلّول": "Ask Dalloul",
+"إرسال": "Send",
+"أسئلة المدرسة من مكتبة المدرسة بمصادرها، وأسئلة المذاكرة يشرحها دَلّول بذكاء اصطناعي مع تنبيه واضح.": "School questions come from the school library with their sources; study questions are explained by Dalloul using AI, with a clear notice.",
+"كيف أذاكر؟": "How do I study?",
+"اشرح لي Present Simple": "Explain Present Simple",
+"كيف أدخل المنصة؟": "How do I sign in?",
+"مواعيد الاختبارات": "Exam dates",
+"الرسوم وطرق السداد": "Fees and payment",
+"من صنع طلاب الصف الرابع أ، بإشراف أ/ محمد الدقن": "Built by Grade 4A students, supervised by Mr. Mohammed Eldeken",
+"الخصوصية:": "Privacy:",
+"لا أسماء طلاب، ولا درجات، ولا بيانات شخصية.": "No student names, no grades, no personal data.",
+"صفحة واحدة تعمل بلا تثبيت، تُفتح من أي جهاز. الإجابات تُحدَّث من ملف البيانات نفسه.": "A single page, no install, works on any device. Answers are updated from the data file itself.",
+"تاريخ الاطلاع على المصادر: ٢٩ ديسمبر ٢٠٢٦. إذا تغيّر الموقع الرسمي، فالمصدر الرسمي هو المرجع.": "Sources reviewed on 29 December 2026. If an official site changes, that site is the reference.",
+"الاختبارات عن بعد": "Remote exams",
+"تعليم الرياض": "Riyadh education",
+"المنصة": "Platform",
+"الموقع الرسمي": "Official site",
+"المعلم": "Teacher",
+"الحياة المدرسية": "School life",
+"انتظار الاعتماد": "Awaiting approval",
+"مواعيد الاختبارات النهائية والإجازات، بالتاريخ الهجري والميلادي، ومع كل جواب مصدره وتاريخه.": "Final exam dates and holidays, in Hijri and Gregorian dates, with a source and date for every answer.",
+"حضوري أم عن بُعد؟ ما القاعدة العامة، وما ينطبق على مدرستنا ومرحلتها.": "In person or remote? The general rule, and what applies to our school and stage.",
+"كل ما يخص الإدارة العامة للتعليم بمنطقة الرياض: التواصل، الاختبارات المركزية، والأخبار الرسمية.": "Everything about the Riyadh education directorate: contact, central exams and official news.",
+"كل ما يتعلق باستخدام منصة إتقان التعليمية: الدخول، الحساب، الواجبات، الاختبارات.": "Using the Itqan learning platform: sign-in, account, homework, exams.",
+"أجوبة مأخوذة من الموقع الرسمي، ومع كل جواب رابط مصدره.": "Answers taken from the official site, each with its source link.",
+"أسئلة المعلم: استخدام المكتبة في الحصة، المصادر، والاعتماد الرسمي.": "Teacher questions: using the library in class, sources and official approval.",
+"أسئلة الطالب: البحث، الخصوصية، الاستعداد للاختبار، والاستخدام الآمن.": "Student questions: search, privacy, exam preparation and safe use.",
+"حياة الطالب داخل المدرسة وخارجها: الأنشطة، الزي، المقصف، النقل، المرشد، وقنوات التواصل الرسمية.": "Student life inside and outside school: activities, uniform, canteen, transport, counsellor and official channels.",
+"أسئلة تحتاج اعتمادًا رسميًا من المسؤول — نذكر المسؤول والمسار بدل التخمين.": "Questions that need official staff approval — we name the owner and the route instead of guessing.",
+"الرسوم": "Fees",
+"التسجيل والقبول": "Admission & registration",
+"المواصلات": "Transport",
+"الزي المدرسي": "School uniform",
+"الاختبارات والنتائج": "Exams & results",
+"الواجبات": "Homework",
+"الغياب والحضور": "Attendance",
+"الدخول والمنصة": "Access & platform",
+"الجدول والدوام": "Timetable",
+"المعلمون والإشراف": "Teachers & supervision",
+"المكتبة والمصادر": "Library & sources",
+"التواصل والاستفسار": "Contact",
+"الأنشطة والمسابقات": "Activities",
+"الصحة والسلامة": "Health & safety",
+"المرافق والخدمات": "Facilities",
+"الإنجليزية": "English",
+"الرياضيات": "Maths",
+"العلوم": "Science",
+"اللغة العربية": "Arabic",
+"الدراسات الإسلامية": "Islamic studies",
+"الاجتماعيات": "Social studies"
+};
+
+let LANG="ar";
+function L(s){ if(LANG!=="en") return s; return (EN[s]!==undefined?EN[s]:s); }
+const _orig=new WeakMap();
+function _walk(node,fn){
+  for(let n=node.firstChild;n;n=n.nextSibling){
+    if(n.nodeType===3){ fn(n); continue; }
+    if(n.nodeType!==1) continue;
+    const t=n.tagName;
+    if(t==="SCRIPT"||t==="STYLE"||t==="TEXTAREA"||t==="INPUT"||t==="OPTION") continue;
+    if(n.classList && (n.classList.contains("qtext")||n.classList.contains("qa-a")||n.classList.contains("msg")||n.id==="chatBody"||n.id==="bars")) continue;
+    _walk(n,fn);
+  }
+}
+function applyLang(lang){
+  LANG = (lang==="en") ? "en" : "ar";
+  try{ localStorage.setItem("masaed_lang",LANG); }catch(e){}
+  const h=document.documentElement;
+  h.lang = (LANG==="en"?"en":"ar");
+  h.dir  = (LANG==="en"?"ltr":"rtl");
+  if(document.body) document.body.classList.toggle("lang-en",LANG==="en");
+  try{ render(); }catch(e){}
+  try{ renderBars(); }catch(e){}
+  try{ loadTop(); }catch(e){}
+  const q=document.getElementById("q");
+  if(q){
+    q.placeholder = LANG==="en" ? "Type your question… e.g. password, registration, fees" : "اكتب سؤالك… مثال: كلمة المرور، التسجيل، الرسوم";
+    q.setAttribute("aria-label", LANG==="en" ? "Search the library" : "ابحث في المكتبة");
+  }
+  const ci=document.getElementById("chatInput");
+  if(ci) ci.placeholder = LANG==="en" ? "Type your question here…" : "اكتب سؤالك هنا…";
+  if(LANG==="en"){
+    _walk(document.body,function(n){
+      if(!_orig.has(n)) _orig.set(n,n.nodeValue);
+      const k=n.nodeValue.trim();
+      if(EN[k]!==undefined) n.nodeValue=n.nodeValue.replace(k,EN[k]);
+    });
+  }else{
+    _walk(document.body,function(n){ if(_orig.has(n)) n.nodeValue=_orig.get(n); });
+  }
+  const b=document.getElementById("langBtn");
+  if(b){ b.textContent = (LANG==="en"?"ع":"EN"); b.setAttribute("aria-label", LANG==="en"?"التبديل إلى العربية":"Switch to English"); }
+  document.title = LANG==="en" ? "Masaed Itqan — School Q&A library" : "مساعد إتقان — مكتبة أسئلة وأجوبة المدرسة";
+}
+window.addEventListener("load",function(){
+  let saved="ar"; try{ saved=localStorage.getItem("masaed_lang")||"ar"; }catch(e){}
+  applyLang(saved);
+});
+document.addEventListener("DOMContentLoaded",function(){
+  const b=document.getElementById("langBtn");
+  if(b) b.addEventListener("click",function(){ applyLang(LANG==="en"?"ar":"en"); });
+});
+
+</script>
 <script>
 const CONFIG = {
   schoolName: "مدرسة إتقان التربية",
@@ -909,7 +1132,7 @@ CATS.forEach((c,i)=>{
   const st=catStats(c);
   const d=document.createElement("div");
   d.className="cat";
-  d.innerHTML='<b>'+ar(st.n)+'</b><span>'+c+'</span><em>'+ar(st.ans)+' مُجاب</em>';
+  d.innerHTML='<b>'+ar(st.n)+'</b><span>'+L(c)+'</span><em>'+ar(st.ans)+L(' مُجاب')+'</em>';
   d.onclick=()=>{const t=document.getElementById("sec-"+i); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});};
   catsEl.appendChild(d);
 });
@@ -934,11 +1157,11 @@ function matches(it){
 
 function srcBadge(it){
   if(it.s==="o"){
-    const t='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12l5 5L20 6"></path></svg> من الموقع الرسمي';
+    const t='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12l5 5L20 6"></path></svg> '+L('من الموقع الرسمي')+'';
     return it.u ? '<a class="src src-off" href="'+it.u+'" target="_blank" rel="noopener">'+t+' ↗</a>' : '<span class="src src-off">'+t+'</span>';
   }
-  if(it.s==="t") return '<span class="src src-team">إجابات فريق مساعد إتقان</span>';
-  return '<span class="src src-pend">بانتظار اعتماد المسؤول</span>';
+  if(it.s==="t") return '<span class="src src-team">'+L('إجابات فريق مساعد إتقان')+'</span>';
+  return '<span class="src src-pend">'+L('بانتظار اعتماد المسؤول')+'</span>';
 }
 
 
@@ -952,15 +1175,15 @@ function card(it){
   const el=document.createElement("article");
   el.className="card"+(it.s==="p"?" pend":"");
   const meta = it.s==="o"
-    ? '<span class="verified">المصدر: '+(it.by||"الموقع الرسمي")+'</span><span>· '+it.d+'</span>'
+    ? '<span class="verified">'+L('المصدر: ')+(it.by||L('الموقع الرسمي'))+'</span><span>· '+it.d+'</span>'
     : (it.s==="t"
-      ? '<span class="team">بقلم: '+it.by+'</span><span>· '+it.d+'</span>'
-      : '<span class="pending">المسؤول عنها: '+it.by+'</span><span>· '+it.d+'</span>');
+      ? '<span class="team">'+L('بقلم: ')+it.by+'</span><span>· '+it.d+'</span>'
+      : '<span class="pending">'+L('المسؤول عنها: ')+it.by+'</span><span>· '+it.d+'</span>');
   el.innerHTML =
-    '<div class="top"><span class="tag">'+it.c+'</span>'+srcBadge(it)+'</div>'+
+    '<div class="top"><span class="tag">'+L(it.c)+'</span>'+srcBadge(it)+'</div>'+
     '<button type="button" class="qa-q" aria-expanded="false"><span class="qtext">'+it.q+'</span><span class="chev" aria-hidden="true">▾</span></button>'+
     '<div class="qa-a" hidden><p class="a">'+it.a+'</p>'+srcLinks(it)+
-    '<div class="meta">'+meta+'<button class="iconbtn" data-copy="1">نسخ</button><button class="iconbtn" data-wa="1">مشاركة واتساب</button></div></div>';
+    '<div class="meta">'+meta+'<button class="iconbtn" data-copy="1">'+L("نسخ")+'</button><button class="iconbtn" data-wa="1">'+L("مشاركة واتساب")+'</button></div></div>';
   const qbtn = el.querySelector(".qa-q"), qpanel = el.querySelector(".qa-a");
   qbtn.onclick = () => {
     const open = qbtn.getAttribute("aria-expanded") === "true";
@@ -975,8 +1198,8 @@ function card(it){
   el.querySelector("[data-copy]").onclick=async e=>{
     const b=e.currentTarget;
     const txt=it.q+"\n"+it.a+"\n(مساعد إتقان — "+(it.s==="o"?"المصدر: الموقع الرسمي":(it.s==="t"?"إجابة فريق مساعد إتقان":"بانتظار اعتماد: "+it.by))+")";
-    try{await navigator.clipboard.writeText(txt);b.textContent="تم النسخ ✓";}catch(err){b.textContent="تعذّر النسخ";}
-    setTimeout(()=>b.textContent="نسخ",1500);
+    try{await navigator.clipboard.writeText(txt);b.textContent=L("تم النسخ ✓");}catch(err){b.textContent=L("تعذّر النسخ");}
+    setTimeout(()=>b.textContent=L("نسخ"),1500);
   };
   return el;
 }
@@ -1003,9 +1226,9 @@ function render(){
       if(!items.length) return;
       const head=document.createElement("div");
       head.className="sect"; head.id="sec-"+ci;
-      head.innerHTML='<h2>'+c+'</h2><span class="cnt">'+ar(items.length)+' سؤالًا · '+ar(items.filter(x=>x.s!=="p").length)+' مُجاب</span>';
+      head.innerHTML='<h2>'+L(c)+'</h2><span class="cnt">'+ar(items.length)+L(' سؤالًا · ')+ar(items.filter(x=>x.s!=="p").length)+L(' مُجاب')+'</span>';
       box.appendChild(head);
-      const note=document.createElement("p"); note.className="sect-note"; note.textContent=CATNOTE[c]||"";
+      const note=document.createElement("p"); note.className="sect-note"; note.textContent=L(CATNOTE[c]||"");
       box.appendChild(note);
       const step=20, extra=(state.more&&state.more[ci])||0;
       const shown=items.slice(0, step*(1+extra));
@@ -1013,13 +1236,13 @@ function render(){
       if(items.length>shown.length){
         const b=document.createElement("button");
         b.type="button"; b.className="btn more";
-        b.textContent="المزيد ("+ar(items.length-shown.length)+" متبقيًا)";
+        b.textContent=L("المزيد (")+ar(items.length-shown.length)+L(" متبقيًا)");
         b.onclick=()=>{ state.more=state.more||{}; state.more[ci]=((state.more[ci])||0)+1; render(); b.blur(); };
         box.appendChild(b);
       }
     });
   }
-  $("#count").textContent = ar(list.length)+" من "+ar(QA.length)+" سؤالًا";
+  $("#count").textContent = LANG==="en" ? (list.length+" of "+QA.length+" questions") : (ar(list.length)+" من "+ar(QA.length)+" سؤالًا");
   if(state.q.trim().length>1){const f=box.querySelector(".card .qa-q"); if(f) f.click();}
 }
 
@@ -1031,8 +1254,8 @@ $("#sOff").textContent=ar(offCount);
 $("#sTeam").textContent=ar(teamCount);
 $("#sPend").textContent=ar(pendCount);
 $("#sUpdated").textContent=CONFIG.lastUpdated;
-$("#brandSub").textContent=CONFIG.schoolName+" · من صنع "+CONFIG.team;
-$("#footNote").textContent="آخر تحديث: "+CONFIG.lastUpdated;
+$("#brandSub").textContent = LANG==="en" ? "Itqan Al-Tarbiah School · built by Grade 4A students" : (CONFIG.schoolName+" · من صنع "+CONFIG.team);
+$("#footNote").textContent = (LANG==="en"?"Last updated: ":"آخر تحديث: ")+CONFIG.lastUpdated;
 
 $("#kQ").textContent=ar(QA.length);
 $("#kOff").textContent=ar(offCount);
@@ -1055,7 +1278,7 @@ function renderBars(){
   });
   const words=Object.keys(freq).map(function(k){return [k,freq[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,7);
   if(!words.length){box.innerHTML='<p class="mini">لا توجد عمليات بحث بعد. جرّب البحث أعلاه وستظهر هنا مباشرة.</p>';return;}
-  box.innerHTML=words.map(function(w){ return '<span class="kw">'+w[0]+' <b>'+ar(w[1])+'</b></span>'; }).join("");
+  box.innerHTML=words.map(function(w){ return '<span class="kw">'+L(w[0])+' <b>'+ar(w[1])+'</b></span>'; }).join("");
 }
 
 function logSearch(term){
@@ -1129,7 +1352,7 @@ function renderTop(rows){
     box.innerHTML='<p class="mini">لا توجد عمليات بحث بعد. جرّب البحث أعلاه وستظهر هنا مباشرة.</p>';
     return;
   }
-  box.innerHTML=words.map(function(w){ return '<span class="kw">'+w[0]+' <b>'+ar(w[1])+'</b></span>'; }).join("");
+  box.innerHTML=words.map(function(w){ return '<span class="kw">'+L(w[0])+' <b>'+ar(w[1])+'</b></span>'; }).join("");
 }
 function loadTop(){
   if(!ST_URL){ return; }
@@ -1630,7 +1853,7 @@ function openChat(){
   if(!chatBody.dataset.init){
     chatBody.dataset.init="1";
     bubble("bot","أهلًا وسهلًا! 👋 أنا <b>دَلّول</b> — مساعد مدرسة إتقان التربية، من صنع طلاب الصف الرابع أ بإشراف أ/ محمد الدقن.<br>أنا هنا أخفّف عليك: اسألني عن المنصة، الاختبارات، الواجبات، التسجيل، أو التواصل، وأجيبك من مكتبة المدرسة وأقول لك مصدر كل جواب 🙌");
-    ["كيف أذاكر؟","اشرح لي Present Simple","كيف أدخل المنصة؟","مواعيد الاختبارات","الرسوم وطرق السداد"].forEach(s=>{
+    ["كيف أذاكر؟","اشرح لي Present Simple","كيف أدخل المنصة؟","مواعيد الاختبارات","الرسوم وطرق السداد"].forEach(s0=>{const s=L(s0);
       const b=document.createElement("button"); b.type="button"; b.textContent=s;
       b.onclick=()=>{chatInput.value=s;chatForm.requestSubmit();};
       chatSug.appendChild(b);
