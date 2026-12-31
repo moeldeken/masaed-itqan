@@ -1310,7 +1310,7 @@ function renderBars(){
   });
   const words=Object.keys(freq).map(function(k){return [k,freq[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,7);
   if(!words.length){box.innerHTML='<p class="mini">لا توجد عمليات بحث بعد. جرّب البحث أعلاه وستظهر هنا مباشرة.</p>';return;}
-  box.innerHTML=words.map(function(w){ return '<span class="kw">'+L(w[0])+' <b>'+ar(w[1])+'</b></span>'; }).join("");
+  box.innerHTML=words.map(function(w){ return '<span class="kw">'+L(w[0])+'</span>'; }).join("");
 }
 
 function logSearch(term){
@@ -1384,7 +1384,7 @@ function renderTop(rows){
     box.innerHTML='<p class="mini">لا توجد عمليات بحث بعد. جرّب البحث أعلاه وستظهر هنا مباشرة.</p>';
     return;
   }
-  box.innerHTML=words.map(function(w){ return '<span class="kw">'+L(w[0])+' <b>'+ar(w[1])+'</b></span>'; }).join("");
+  box.innerHTML=words.map(function(w){ return '<span class="kw">'+L(w[0])+'</span>'; }).join("");
 }
 function loadTop(){
   if(!ST_URL){ return; }
