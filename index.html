@@ -227,8 +227,8 @@ img.mark-emblem{width:42px;height:42px;object-fit:contain;flex:0 0 auto;filter:d
 .qa-q{display:flex;align-items:flex-start;gap:10px;width:100%;background:none;border:0;padding:4px 0 2px;margin:0;cursor:pointer;font:inherit;font-weight:800;font-size:17px;line-height:1.65;color:var(--purple-800);text-align:start}
 .qa-q:hover{color:var(--purple-600)}
 .qa-q .qtext{flex:1}
-.qa-q .chev{color:var(--gold);font-size:13px;line-height:2.2;transition:transform .2s}
-.card.open .qa-q .chev{transform:rotate(180deg)}
+.qa-q .chev{color:#8a6a1f;font-size:12px;line-height:1;width:26px;height:26px;border-radius:9px;background:rgba(231,200,115,.20);display:grid;place-items:center;transition:transform .2s,background .2s;flex:0 0 auto;margin-top:4px}
+.card.open .qa-q .chev{transform:rotate(180deg);background:rgba(231,200,115,.34)}
 .qa-a{padding-top:8px;animation:rise .18s ease both}
 .qa-a .a{margin:0 0 6px}
 .list-hint{font-size:12px;color:var(--muted);margin:2px 0 10px}
@@ -1253,7 +1253,10 @@ function render(){
       if(!items.length) return;
       const head=document.createElement("div");
       head.className="sect"; head.id="sec-"+ci;
-      head.innerHTML='<h2>'+L(c)+'</h2><span class="cnt">'+(LANG==="en" ? (items.length+" questions · "+items.filter(x=>x.s!=="p").length+" answered") : (ar(items.length)+' سؤالًا · '+ar(items.filter(x=>x.s!=="p").length)+' مُجاب'))+'</span>';
+      const _ans=items.filter(x=>x.s!=="p").length;
+      head.innerHTML='<h2>'+L(c)+'</h2><span class="cnt">'+((LANG==="en")
+        ? (items.length+" questions"+( _ans===items.length ? "" : " · "+_ans+" answered"))
+        : (ar(items.length)+' سؤالًا'+( _ans===items.length ? "" : ' · '+ar(_ans)+' مُجاب')))+'</span>';
       box.appendChild(head);
       const note=document.createElement("p"); note.className="sect-note"; note.textContent=L(CATNOTE[c]||"");
       box.appendChild(note);
