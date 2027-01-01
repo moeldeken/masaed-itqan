@@ -840,7 +840,7 @@ function applyLang(lang){
   try{ renderCats(); }catch(e){}
   const q=document.getElementById("q");
   if(q){
-    q.placeholder = LANG==="en" ? "Type your question… e.g. password, registration, fees" : "اكتب سؤالك… مثال: كلمة المرور، التسجيل، الرسوم";
+    q.placeholder = (window.innerWidth<560) ? (LANG==="en" ? "Type your question…" : "اكتب سؤالك…") : (LANG==="en" ? "Type your question… e.g. password, registration, fees" : "اكتب سؤالك… مثال: كلمة المرور، التسجيل، الرسوم");
     q.setAttribute("aria-label", LANG==="en" ? "Search the library" : "ابحث في المكتبة");
   }
   const ci=document.getElementById("chatInput");
